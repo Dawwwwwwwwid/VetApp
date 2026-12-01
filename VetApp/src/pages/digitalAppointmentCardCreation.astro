@@ -1,0 +1,136 @@
+---
+---
+<layout>
+    <div class="digitalAppointmentCardCreationPage">
+        <button> Back </button>
+        <h2>Digital Appointment Card</h2>
+        <div class="appointmentCard">
+            <div class = selectPetStrip>
+                <button class="leftCarousel"> prev </button>
+                <img src="/images/dog.png" alt="Pet Image" width="50" height="50">
+                <p>Homer</p>
+                <button class="rightCarousel"> next </button>
+                <p class = status> Status: Pending </p>
+            </div>
+
+            <div class="InfoBoxes">
+                <div class = "mainInfo">                        <p>Owner Name: John Doe</p>
+                    <input type="text" placeholder="Enter Vets" />
+                    <select aria-label="Appointment Type">
+                        <option value="" disabled selected>Select Appointment Type</option>
+                    </select>
+                </div>
+
+                <div class="possibleDate">
+                    <input type="date" placeholder="Select Date" />
+                    <input type="time" placeholder="Select Time" />
+                    <button class="addDateTime">Add Appointment Slot</button>
+                    <p>Dates and times here</p>
+                </div>
+            </div>
+
+            <button>Confirm Appointment</button>
+        </div>
+    </div>
+
+</layout>
+
+<style>
+    .digitalAppointmentCardCreationPage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100vh;
+        box-sizing: border-box;
+        overflow: hidden;
+        background-color: #5E5E5E;
+    }
+
+    .appointmentCard {
+        background-color: #FFFFFF;
+        padding: 20px;
+        border-radius: 50px;
+        width: min(440px, calc(100vw - 32px));
+        box-sizing: border-box;
+        text-align: center;
+    }
+
+    .selectPetStrip {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+    }
+
+    .InfoBoxes {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 16px;
+        margin-bottom: 20px;
+        text-align: left;
+    }
+
+    .mainInfo {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .possibleDate {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .mainInfo input,
+    .mainInfo select,
+    .possibleDate input {
+        box-sizing: border-box;
+        width: 100%;
+    }
+
+    .appointmentCard button,
+    .digitalAppointmentCardCreationPage > button {
+        background-color: #004E89;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 40px;
+        cursor: pointer;
+        transition: background-color 150ms ease, transform 150ms ease;
+    }
+
+    .digitalAppointmentCardCreationPage > button {
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        z-index: 1;
+    }
+
+    .appointmentCard button:hover,
+    .digitalAppointmentCardCreationPage > button:hover,
+    .appointmentCard button:focus-visible,
+    .digitalAppointmentCardCreationPage > button:focus-visible {
+        background-color: #0066A8;
+    }
+
+    .appointmentCard button:active,
+    .digitalAppointmentCardCreationPage > button:active {
+        background-color: #00345C;
+        transform: scale(0.97);
+    }
+
+    .status {
+        font-weight: bold;
+        color: #FF0000;
+    }
+
+  
+
+</style>
