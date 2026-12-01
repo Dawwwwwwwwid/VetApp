@@ -1,0 +1,226 @@
+---
+import Layout from '../layouts/Layout.astro';
+import NavBar from '../components/NavBar.astro';
+---
+
+<Layout>
+	<NavBar />
+	<main class="map-page">
+		<aside class="sidebar">
+			<form id="search-form">
+				<input id="search-input" type="text" placeholder="City, address or postcode" />
+				<button type="submit">Search</button>
+			</form>
+			<button id="locate-btn" type="button">Use my location</button>
+			<button id="area-btn" type="button">Search this area</button>
+			<p id="status">Search for a place to find nearby vets.</p>
+			<ul id="results"></ul>
+		</aside>
+		<div id="map"></div>
+	</main>
+</Layout>
+
+<script>
+	import L from 'leaflet';
+	import 'leaflet/dist/leaflet.css';
+
+	type Vet = { id: number; lat: number; lon: number; name: string; address: string; phone?: string; website?: string };
+
+	const map = L.map('map').setView([52.2297, 21.0122], 13); // default: Warsaw
+	L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+		maxZoom: 19,
+		attribution: '&copy; OpenStreetMap contributors',
+	}).addTo(map);
+
+	// Use circle markers so we don't depend on Leaflet's bundled marker images.
+	const markers = L.layerGroup().addTo(map);
+	const statusEl = document.getElementById('status')!;
+	const resultsEl = document.getElementById('results')!;
+
+	const escape = (s: string) =>
+		s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+	// Public Overpass servers are often busy or down, so try several in turn.
+	const OVERPASS_SERVERS = [
+		'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+		'https://overpass-api.de/api/interpreter',
+		'https://overpass.private.coffee/api/interpreter',
+		'https://overpass.kumi.systems/api/interpreter',
+	];
+
+	async function queryOverpass(query: string) {
+		const errors: string[] = [];
+		for (const url of OVERPASS_SERVERS) {
+			try {
+				const res = await fetch(url, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+					body: 'data=' + encodeURIComponent(query),
+					signal: AbortSignal.timeout(20000),
+				});
+				if (!res.ok) throw new Error(`HTTP ${res.status}`);
+				return await res.json();
+			} catch (err) {
+				errors.push(`${new URL(url).host}: ${(err as Error).message}`);
+				console.warn('Overpass server failed:', url, err);
+			}
+		}
+		throw new Error(errors.join('; '));
+	}
+
+	async function findVets() {
+		const b = map.getBounds();
+		const bbox = `${b.getSouth()},${b.getWest()},${b.getNorth()},${b.getEast()}`;
+		const query = `[out:json][timeout:25];nwr["amenity"="veterinary"](${bbox});out center 100;`;
+		statusEl.textContent = 'Searching for vets…';
+		resultsEl.innerHTML = '';
+		markers.clearLayers();
+		try {
+			const data = await queryOverpass(query);
+			const vets: Vet[] = data.elements.map((el: any) => {
+				const t = el.tags ?? {};
+				return {
+					id: el.id,
+					lat: el.lat ?? el.center?.lat,
+					lon: el.lon ?? el.center?.lon,
+					name: t.name ?? 'Unnamed vet',
+					address: [t['addr:street'], t['addr:housenumber'], t['addr:city']].filter(Boolean).join(' '),
+					phone: t.phone ?? t['contact:phone'],
+					website: t.website ?? t['contact:website'],
+				};
+			});
+			statusEl.textContent = vets.length ? `Found ${vets.length} vet(s) in this area.` : 'No vets found here. Try zooming out.';
+			for (const v of vets) {
+				const popup = `<strong>${escape(v.name)}</strong>` +
+					(v.address ? `<br>${escape(v.address)}` : '') +
+					(v.phone ? `<br>${escape(v.phone)}` : '') +
+					(v.website ? `<br><a href="${escape(v.website)}" target="_blank" rel="noopener">Website</a>` : '');
+				const marker = L.circleMarker([v.lat, v.lon], { radius: 8, color: '#333745', fillColor: '#e4572e', fillOpacity: 0.9 })
+					.bindPopup(popup)
+					.addTo(markers);
+				const li = document.createElement('li');
+				li.innerHTML = `<strong>${escape(v.name)}</strong><span>${escape(v.address || 'No address listed')}</span>`;
+				li.addEventListener('click', () => {
+					map.setView([v.lat, v.lon], 17);
+					marker.openPopup();
+				});
+				resultsEl.appendChild(li);
+			}
+		} catch (err) {
+			statusEl.textContent = 'Vet search servers are busy or unreachable. Please try again in a moment.';
+			console.error(err);
+		}
+	}
+
+	document.getElementById('search-form')!.addEventListener('submit', async (e) => {
+		e.preventDefault();
+		const q = (document.getElementById('search-input') as HTMLInputElement).value.trim();
+		if (!q) return;
+		statusEl.textContent = 'Looking up location…';
+		try {
+			const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
+			const [place] = await res.json();
+			if (!place) {
+				statusEl.textContent = 'Location not found.';
+				return;
+			}
+			map.setView([+place.lat, +place.lon], 14);
+			findVets();
+		} catch {
+			statusEl.textContent = 'Location lookup failed.';
+		}
+	});
+
+	document.getElementById('locate-btn')!.addEventListener('click', () => {
+		if (!navigator.geolocation) {
+			statusEl.textContent = 'Geolocation is not supported by your browser.';
+			return;
+		}
+		statusEl.textContent = 'Getting your location…';
+		navigator.geolocation.getCurrentPosition(
+			(pos) => {
+				map.setView([pos.coords.latitude, pos.coords.longitude], 14);
+				findVets();
+			},
+			() => (statusEl.textContent = 'Could not get your location.'),
+		);
+	});
+
+	document.getElementById('area-btn')!.addEventListener('click', findVets);
+</script>
+
+<style>
+	.map-page {
+		display: flex;
+		height: 100vh;
+		padding-top: 60px; /* space for fixed navbar */
+		box-sizing: border-box;
+		font-family: 'Quicksand', sans-serif;
+	}
+	.sidebar {
+		width: 320px;
+		padding: 16px;
+		overflow-y: auto;
+		background: #f5f5f7;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	#search-form {
+		display: flex;
+		gap: 6px;
+	}
+	#search-input {
+		flex: 1;
+		padding: 8px;
+		border: 1px solid #ccc;
+		border-radius: 4px;
+	}
+	.sidebar button {
+		padding: 8px 12px;
+		border: none;
+		border-radius: 4px;
+		background: #333745;
+		color: #fff;
+		cursor: pointer;
+	}
+	.sidebar button:hover {
+		background: #20222b;
+	}
+	#status {
+		margin: 0;
+		font-size: 0.9rem;
+		color: #555;
+	}
+	#results {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: block;
+		background: none;
+		color: inherit;
+	}
+	#results :global(li) {
+		padding: 10px;
+		margin-bottom: 6px;
+		background: #fff;
+		border-radius: 4px;
+		cursor: pointer;
+		display: flex;
+		flex-direction: column;
+	}
+	#results :global(li:hover) {
+		background: #e8e8ee;
+	}
+	#results :global(li span) {
+		font-size: 0.85rem;
+		color: #666;
+	}
+	#map {
+		flex: 1;
+	}
+	@media (max-width: 700px) {
+		.map-page { flex-direction: column; }
+		.sidebar { width: auto; max-height: 40vh; }
+	}
+</style>
