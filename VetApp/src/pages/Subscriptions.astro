@@ -189,6 +189,14 @@ const homePageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
         padding: 10px 24px;
         color: white;
         text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .freebutton:hover,
+    .basicbutton:hover,
+    .plusbutton:hover{
+        transform: translate(-50%, -2px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
     }
     .freeimage{
         position: absolute;
