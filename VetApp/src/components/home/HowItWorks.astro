@@ -1,0 +1,29 @@
+---
+const steps = [
+  { title: 'Add your pets', text: 'Create a profile for each animal in a couple of minutes.' },
+  { title: 'Find a vet or book a consultation', text: 'Search nearby practices or talk to a vet online.' },
+  { title: 'Get reminders so nothing is missed', text: 'Vaccinations, check-ups and treatments, all on time.' },
+];
+---
+
+<section class="section how">
+  <h2>How it works</h2>
+  <ol class="steps">
+    {steps.map((s, i) => (
+      <li class="step">
+        <span class="num">{i + 1}</span>
+        <h3>{s.title}</h3>
+        <p>{s.text}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .section { padding: 4rem 2rem; font-family: 'Quicksand', sans-serif; color: #333745; text-align: center; background: #EFEFD0; }
+  h2 { font-size: 2rem; margin: 0 0 2rem; }
+  .steps { list-style: none; padding: 0; margin: 0 auto; max-width: 1000px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2rem; }
+  .num { display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: 50%; background: #FF6B35; color: #FFFFFF; font-weight: 700; font-size: 1.25rem; }
+  h3 { margin: 1rem 0 0.5rem; font-size: 1.15rem; }
+  p { margin: 0; }
+</style>
