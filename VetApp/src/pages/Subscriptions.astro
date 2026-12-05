@@ -37,8 +37,9 @@ const homePageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
         <a class="basicbutton" href={homePageUrl}>&pound;5.99</a>
     </div>
     <div class="plussub">
-        <div class="plusicon" />
+        <div class="plusicon">
             <Image src={sparkles} alt="sparkles.png" class="plusimage" />
+        </div>
         <div class="plustext">
             <h2>Plus</h2>
             <p>Priority access (non-emergency) consultations</p>
@@ -94,8 +95,9 @@ const homePageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
     }
     .freeicon{
         position: absolute;
-        top: 10%;
-        left: 37.5%;
+        transform: translate(-50%, -50%);
+        top: 20%;
+        left: 50%;
         width: 10vh;
         height: 10vh;
         background-color: white;
@@ -116,8 +118,9 @@ const homePageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
     }
     .basicicon{
         position: absolute;
-        top: 10%;
-        left: 37.5%;
+        transform: translate(-50%, -50%);
+        top: 20%;
+        left: 50%;
         width: 10vh;
         height: 10vh;
         background-color: white;
@@ -138,8 +141,9 @@ const homePageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
     }
     .plusicon{
         position: absolute;
-        top: 10%;
-        left: 37.5%;
+        transform: translate(-50%, -50%);
+        top: 20%;
+        left: 50%;
         width: 10vh;
         height: 10vh;
         background-color: white;
@@ -200,24 +204,27 @@ const homePageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
     }
     .freeimage{
         position: absolute;
-        top: 2.5%;
-        left: 5%;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
         width: 45px;
         height: 45px;
         object-fit: cover;
     }
     .basicimage{
         position: absolute;
-        top: 10%;
-        left: 5%;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
         width: 45px;
         height: 45px;
         object-fit: cover;
     }
     .plusimage{
         position: absolute;
-        top: 12%;
-        left: 39%;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
         width: 45px;
         height: 45px;
         object-fit: cover;
