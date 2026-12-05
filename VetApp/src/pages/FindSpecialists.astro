@@ -9,19 +9,35 @@
             </div>
             
             <div class="SpecialistBox">
-                <img src="/images/vet.png" alt="Vet" width="100" height="100">
+                <div class="SpecialistVisual">
+                    <div class="profileImagePlaceholder" role="img" aria-label="Profile image placeholder"></div>
+                    <p class="rating" role="img" aria-label="Rating: 4 out of 5">
+                        <span></span><span></span><span></span><span></span><span></span>
+                    </p>
+                </div>
                 <div class="SpecialistInfo">
-                    <h3>Dr. Smith</h3>
-                    <p>Specialty: Cats and Dogs</p>
+                    <div class="SpecialistDetails">
+                        <h3>Dr. Smith</h3>
+                        <p>Occupation: Small Animal Veterinarian</p>
+                        <p>Location: City, State</p>
+                    </div>
                     <button>View Profile</button>
                 </div>
             </div>
 
             <div class="SpecialistBox">
-                <img src="/images/man.png" alt="Chad" width="100" height="100">
+                <div class="SpecialistVisual">
+                    <div class="profileImagePlaceholder" role="img" aria-label="Profile image placeholder"></div>
+                    <p class="rating" role="img" aria-label="Rating: 4 out of 5">
+                        <span></span><span></span><span></span><span></span><span></span>
+                    </p>
+                </div>
                 <div class="SpecialistInfo">
-                    <h3>Chas Johnson</h3>
-                    <p>Specialty: Arachnids</p>
+                    <div class="SpecialistDetails">
+                        <h3>Chas Johnson</h3>
+                        <p>Occupation: Exotic Pet Specialist</p>
+                        <p>Location: location sould go here</p>
+                    </div>
                     <button>View Profile</button>
                 </div>
             </div>
@@ -35,43 +51,119 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        height: 100vh;
+        min-height: 100vh;
+        box-sizing: border-box;
         background: linear-gradient(135deg, #FF6B35 40%, #F7C59F 60%, #EFEFD0 100%);
     	padding: 3rem 2rem;
     	color: #FFFFFF;
     }
 
-    .searchBar {
+    .SpecialistFinderBox {
         display: flex;
-        justify-content: row;
-        align-items: space-between;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        width: min(640px, 100%);
+    }
+
+    .SearchBar {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
         margin-bottom: 20px;
     }
 
-    .specialistFinderBox {
-        display: flex;
-        justify-content: column;
-        align-items: center;
-        height: 100vh;
-        background-color: #6e6e6e;
+    .SearchBar input {
+        box-sizing: border-box;
+        padding: 10px;
+        background-color: #FFFFFF;
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
     }
 
-    .SpecialistBox{
+    .SpecialistBox {
         display: flex;
-		flex-direction: row;
-		justify-content: space-between;
+        align-items: center;
+        gap: 20px;
         background-color: #ffffff;
         padding: 20px;
         border-radius: 10px;
-        width: 300px;
-        
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .SpecialistVisual {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex: 0 0 100px;
+        gap: 8px;
+    }
+
+    .profileImagePlaceholder {
+        width: 100px;
+        height: 100px;
+        background-color: #BDBDBD;
+        border-radius: 50%;
+    }
+
+    .rating {
+        display: flex;
+        gap: 4px;
+        margin: 0;
+    }
+
+    .rating span {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: #F5A623;
+    }
+
+    .rating span:last-child {
+        background-color: #D6D6D6;
     }
 
     .SpecialistInfo {
         display: flex;
-        flex-direction: column;
         align-items: center;
-        margin-top: 10px;
+        justify-content: space-between;
+        gap: 16px;
+        flex: 1;
+        min-width: 0;
+        color: #222222;
+    }
+
+    .SpecialistDetails {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+    }
+
+    @media (max-width: 560px) {
+        .SpecialistBox {
+            gap: 12px;
+            padding: 14px;
+        }
+
+        .SpecialistVisual {
+            flex-basis: 72px;
+        }
+
+        .profileImagePlaceholder {
+            width: 72px;
+            height: 72px;
+        }
+
+        .SpecialistInfo {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 8px;
+        }
     }
 
     Button {
