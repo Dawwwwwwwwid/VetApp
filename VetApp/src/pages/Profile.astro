@@ -1,0 +1,287 @@
+---
+const upgradepageurl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/Subscriptions`;
+const homepageurl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+
+import { Image } from 'astro:assets';
+import star from '../assets/star.png';
+import star2 from '../assets/star2.png';
+import sparkles from '../assets/sparkles.png';
+import Milo from '../assets/Milo.png';
+import Kingas from '../assets/Kingas.png';
+---
+
+<layout>
+    <div class="background">
+        <div class="profilecard">
+            <div class="icon" />
+            <div class="profiledetails">
+                <div class="profilefield" data-profile-field="name">Name: </div>
+                <div class="profilefield" data-profile-field="address">Address: </div>
+                <div class="profilefield" data-profile-field="petcount">Pet Count: </div>
+                <div class="profilefield" data-profile-field="upcomingconsultation">Upcoming Consultation: None</div>
+            </div>
+            <a class="updatebutton">Update</a>
+            <a class="homebutton" href={homepageurl}>Home</a>
+        </div>
+        <div class="petscard">
+            <div class="pet1card">
+                <Image src={Milo} alt="Pet pic 1" />
+            </div>
+            <div class="pet2card">
+                <Image src={Kingas} alt="Pet pic 2" />
+            </div>
+            <div class="pet3card" />
+            <div class="pet4card" />
+            <div class="pet5card" />
+            <div class="pet6card" />
+        </div>
+        <div class="plancard">
+            <a class="upgradebutton" href={upgradepageurl}>Upgrade</a>
+            <div class="planicon">
+                <Image src={star} alt="Free plan icon" data-plan="free" />
+                <Image src={star2} alt="Basic plan icon" data-plan="basic" />
+                <Image src={sparkles} alt="Plus plan icon" data-plan="plus" />
+            </div>
+            <div class="plantext">
+                <h2>None</h2>
+            </div>
+        </div>
+    </div>
+</layout>
+
+<script>
+  const nameField = document.querySelector<HTMLDivElement>('[data-profile-field="name"]');
+  const addressField = document.querySelector<HTMLDivElement>('[data-profile-field="address"]');
+  const petcountField = document.querySelector<HTMLDivElement>('[data-profile-field="petcount"]');
+  const upcomingconsultationField = document.querySelector<HTMLDivElement>('[data-profile-field="upcomingconsultation"]');
+  const planText = document.querySelector<HTMLHeadingElement>(".plantext h2");
+
+  if (!nameField || !addressField || !petcountField || !upcomingconsultationField) {
+    throw new Error("A profile detail field was not found.");
+  }
+
+  if (!planText) {
+    throw new Error("Plan text was not found.");
+  }
+
+  nameField.textContent = `Name: ${sessionStorage.getItem("profile-name") ?? ""}`;
+  addressField.textContent = `Address: ${sessionStorage.getItem("profile-address") ?? ""}`;
+  petcountField.textContent = `Pet Count: ${sessionStorage.getItem("profile-petCount") ?? ""}`;
+  //upcomingconsultationField.textContent = `Upcoming Consultation: ${sessionStorage.getItem("profile-upcomingconsultation") ?? ""}`;
+
+  const activePlan =
+    sessionStorage.getItem("vetapp-free") === "true" ? "free" :
+    sessionStorage.getItem("vetapp-basic") === "true" ? "basic" :
+    sessionStorage.getItem("vetapp-plus") === "true" ? "plus" :
+    null;
+
+  planText.textContent = activePlan
+    ? activePlan[0].toUpperCase() + activePlan.slice(1)
+    : "None";
+
+  document.querySelectorAll<HTMLImageElement>(".planicon [data-plan]").forEach((icon) => {
+    icon.hidden = icon.dataset.plan !== activePlan;
+  });
+</script>
+
+<style>
+    .background{
+        position: fixed;
+        inset: 0;
+        box-sizing: border-box;
+        background: grey;
+    }
+    .profilecard{
+        position: absolute;
+        top: 35%;
+        left: 35%;
+        width: 55%;
+        height: 55vh;
+        box-sizing: border-box;
+        background: white;
+        border-radius: 16px;
+        transform: translate(-50%, -50%);
+    }
+    .petscard{
+        position: absolute;
+        top: 80%;
+        left: 51.5%;
+        width: 87.5%;
+        height: 25vh;
+        box-sizing: border-box;
+        background: white;
+        border-radius: 16px;
+        transform: translate(-50%, -50%);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+    .plancard{
+        position: absolute;
+        top: 35%;
+        left: 80%;
+        width: 30%;
+        height: 55vh;
+        box-sizing: border-box;
+        background: white;
+        border-radius: 16px;
+        transform: translate(-50%, -50%);
+    }
+    .icon{
+        position: absolute;
+        top: 10%;
+        left: 8%;
+        width: 16vh;
+        height: 16vh;
+        background-color: grey;
+        border-radius: 50%;
+        align-items: center;
+        justify-content: center;
+    }
+    .profiledetails{
+        position: absolute;
+        top: 50%;
+        left: 8%;
+        width: 85%;
+        height: 40%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+    .profilefield{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        padding: 8px;
+        border-radius: 12px;
+        background-color: grey;
+        color: white;
+        text-align: center;
+    }
+    .petscard > div{
+        flex: 0 0 20%;
+        height: 20vh;
+        min-width: 0;
+        box-sizing: border-box;
+        border: 1px solid white;
+        border-radius: 16px;
+        padding: 10px;
+        background-color: grey;
+    }
+    .pet1card,
+    .pet2card{
+        padding: 0;
+        overflow: hidden;
+    }
+    .pet1card img,
+    .pet2card img{
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        border-radius: inherit;
+    }
+    .upgradebutton{
+        position: absolute;
+        top: 82.5%;
+        left: 50%;
+        width: 30%;
+        height: 15%;
+        box-sizing: border-box;
+        transform: translate(-50%, -50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #FF6B35;
+        border: 1px solid white;
+        border-radius: 16px;
+        padding: 10px 24px;
+        color: white;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .upgradebutton:hover,
+    .updatebutton:hover,
+    .homebutton:hover{
+        transform: translate(-50%, -50%) translateY(-3px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+    .planicon{
+        position: absolute;
+        top: 10%;
+        left: 50%;
+        width: 16vh;
+        height: 16vh;
+        transform: translateX(-50%);
+        background-color: grey;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .planicon img{
+        width: 60px;
+        height: 60px;
+        object-fit: contain;
+    }
+    .plantext{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 85%;
+        transform: translate(-50%, -50%);
+        color: grey;
+        text-align: center;
+    }
+    .plantext h2{
+        font-size: 36px;
+    }
+    .updatebutton{
+        position: absolute;
+        top: 25%;
+        left: 45%;
+        width: 30%;
+        height: 18%;
+        box-sizing: border-box;
+        transform: translate(-50%, -50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        background-color: #FF6B35;
+        border: 1px solid white;
+        border-radius: 16px;
+        padding: 10px 24px;
+        color: white;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .homebutton{
+        position: absolute;
+        top: 25%;
+        left: 78%;
+        width: 30%;
+        height: 18%;
+        box-sizing: border-box;
+        transform: translate(-50%, -50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        background-color: #FF6B35;
+        border: 1px solid white;
+        border-radius: 16px;
+        padding: 10px 24px;
+        color: white;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+</style>

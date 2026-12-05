@@ -7,13 +7,15 @@ const homePageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
 <layout>
     <div class="loginpage">
         <div class="credential-fields">
-            <div class="username-field">
-                <label for="username">Username</label>
-                <input class="username-input" id="username" name="username" type="text" />
-            </div>
-            <div class="password-field">
-                <label for="password">Password</label>
-                <input class="password-input" id="password" name="password" type="text" />
+            <div class="account-fields">
+                <div class="username-field">
+                    <label for="username">Username</label>
+                    <input class="username-input" id="username" name="username" type="text" />
+                </div>
+                <div class="password-field">
+                    <label for="password">Password</label>
+                    <input class="password-input" id="password" name="password" type="text" />
+                </div>
             </div>
             <a class="loginbutton" href={homePageUrl}>LOGIN</a>
             <a class="register-link" href={registerPageUrl}>Don't have an account? Register!</a>
@@ -53,44 +55,79 @@ const homePageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 12px;
+        gap: 20px;
+        width: calc(100% - 48px);
+        max-width: 500px;
         transform: translate(-50%, -50%);
     }
-    .username-field {
+    .account-fields {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 24px;
+        background-color: #f5f6f8;
+        border: 1px solid #d5d7dd;
+        border-radius: 12px;
+    }
+    .username-field,
+    .password-field {
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 10px;
     }
-    .username-input {
+    .username-input,
+    .password-input {
         height: 30px;
-        width: 300px;
-    }
-    .password-field{
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
+        width: 100%;
+        max-width: 300px;
+        box-sizing: border-box;
+        border: 1px solid black;
     }
     .username-field label,
     .password-field label {
         color: #333745;
     }
-    .password-input {
-        height: 30px;
-        width: 300px;
-    }
     .loginbutton{
-        display: inline-block;
-        background-color: white;
-        border: 1px solid black;
-        padding: 10px 24px;
-        color: #333745;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 140px;
+        box-sizing: border-box;
+        background-color: #FF6B35;
+        border: 1px solid white;
+        border-radius: 16px;
+        padding: 14px 24px;
+        color: white;
         text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .loginbutton:hover{
+        transform: translateY(-3px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
     }
     .register-link {
         color: #4da3ff;
         font-size: 12px;
+    }
+    @media (max-width: 760px) {
+        .loginpage {
+            height: auto;
+            min-height: 75vh;
+        }
+        .credential-fields {
+            position: static;
+            width: calc(100% - 48px);
+            margin: 0 auto;
+            padding: 24px 0;
+            transform: none;
+        }
+        .account-fields {
+            padding: 20px;
+        }
     }
     :global(body){
         margin: 0;
