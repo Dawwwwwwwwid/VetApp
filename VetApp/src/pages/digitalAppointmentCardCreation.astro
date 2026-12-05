@@ -10,7 +10,7 @@
                 <img class="petImage" src="/images/dog.png" alt="Pet Image" width="50" height="50">
                 <p class="petName">Homer</p>
                 <button class="rightCarousel"> next </button>
-                <p class = status> Status: Pending </p>
+                <p class="status">Status: Pending</p>
             </div>
 
             <div class="InfoBoxes">
@@ -29,7 +29,7 @@
                 </div>
             </div>
 
-            <button>Confirm Appointment</button>
+            <button>Submit Request</button>
         </div>
     </div>
 
@@ -54,7 +54,7 @@
         background-color: #FFFFFF;
         padding: 20px;
         border-radius: 50px;
-        width: min(440px, calc(100vw - 32px));
+        width: min(640px, calc(100vw - 32px));
         box-sizing: border-box;
         text-align: center;
         box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3), 0 6px 12px rgba(0, 0, 0, 0.2);
@@ -64,7 +64,8 @@
         display: flex;
         flex-direction: row;
         align-items: center;
-        justify-content: space-between;
+        justify-content: flex-start;
+        gap: 12px;
         margin-bottom: 20px;
     }
 
@@ -96,11 +97,16 @@
     .possibleDate input {
         box-sizing: border-box;
         width: 100%;
-    }
+        padding: 10px;
+        background-color: #FFFFFF;
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }   
 
     .appointmentCard button,
     .digitalAppointmentCardCreationPage > button {
-        background-color: #004E89;
+        background-color: #00345C;
         color: white;
         padding: 10px 20px;
         border: none;
@@ -120,22 +126,29 @@
     .digitalAppointmentCardCreationPage > button:hover,
     .appointmentCard button:focus-visible,
     .digitalAppointmentCardCreationPage > button:focus-visible {
-        background-color: #0066A8;
+        background-color: #00345C;
     }
 
     .appointmentCard button:active,
     .digitalAppointmentCardCreationPage > button:active {
-        background-color: #00345C;
+        background-color: #004E89;
         transform: scale(0.97);
     }
 
     .status {
+        margin: 0 0 0 auto;
         font-weight: bold;
         color: #FF0000;
     }
 
     h2 {
         color: #FFFFFF;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
+        border:none;
+        border-radius: 10px;
+        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3), 0 6px 12px rgba(0, 0, 0, 0.2);
     }
 
   
