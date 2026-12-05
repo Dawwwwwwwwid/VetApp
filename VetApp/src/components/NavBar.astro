@@ -3,13 +3,12 @@ const profilepageurl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/Profile`;
 ---
 
 <div class="navigationBar">
-      <h3>PetNest</h3>
+  <h3><a class="homeLink" href={import.meta.env.BASE_URL}>PetNest</a></h3>
   <ul>
     <li><a href="#home">Home</a></li>
-    <li><a href={profilepageurl}>My Profile</a></li>
-    <li><a href="#meetTeam">Meet the Team</a></li>
-    <li><a href="#portfolio">Our Portfolio</a></li>
-    <li><a href="#contact">Contact</a></li>
+    <li><a href="#home">Talk To Us</a></li>
+    <li><a href="#meetTeam">Find a Vet</a></li>
+    <li><a href={profilepageurl}>Profile</a></li>
   </ul>
 </div>
 
@@ -69,6 +68,18 @@ h3 {
   color: #FFFFFF;
   float: left;
   font-Family: 'Quicksand', sans-serif;
+  margin: 0;
+}
+
+.homeLink {
+  display: block;
+  color: #FFFFFF;
+  padding: 14px 16px;
+  text-decoration: none;
+}
+
+.homeLink:hover {
+  background-color: #20222b;
 }
 </style>
 </head>

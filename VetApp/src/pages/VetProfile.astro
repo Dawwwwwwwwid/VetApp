@@ -1,0 +1,383 @@
+---
+import Layout from '../layouts/Layout.astro';
+import NavBar from '../components/NavBar.astro';
+
+const vet = {
+  firstName: 'Sarah',
+  lastName: 'Miller',
+  role: 'vet', // 'vet' | 'nurse' | 'expert'
+  specialty: 'General Practice',
+  bio: 'Sarah has worked in small-animal practice for over ten years and enjoys helping owners understand what is normal for their pet, and what needs a closer look.',
+  animalsTreated: 'Dogs, Cats, Rabbits, Guinea pigs',
+  registrationNumber: 'DEMO-0001',
+  imageUrl: '',
+  clinicName: 'PetNest Demo Clinic',
+  clinicAddress: '1 Example Street, Sampletown, AB1 2CD',
+  openingHours: 'Mon–Fri 8:00–18:00, Sat 9:00–13:00',
+  email: 'sarah.miller@example.com',
+  phone: '555-0200',
+  website: '',
+};
+
+const consultations = [
+  { type: 'long', pricePence: 3500, durationMinutes: 20 },
+  { type: 'short', pricePence: 1800, durationMinutes: 10 },
+  { type: 'written', pricePence: 1200, durationMinutes: 0 },
+];
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const isVet = vet.role === 'vet';
+const displayName = isVet ? `Dr ${vet.firstName} ${vet.lastName}` : `${vet.firstName} ${vet.lastName}`;
+const roleLabels: Record<string, string> = {
+  vet: 'Veterinary surgeon',
+  nurse: 'Veterinary nurse',
+  expert: 'Animal expert — not a vet',
+};
+const roleLabel = roleLabels[vet.role] ?? 'Animal expert — not a vet';
+const initials = `${vet.firstName[0]}${vet.lastName[0]}`;
+const animals = (vet.animalsTreated ?? '').split(',').map((a) => a.trim()).filter(Boolean);
+
+const consultationInfo: Record<string, { title: string; text: string }> = {
+  long: { title: 'Long consultation', text: 'A full video appointment for problems that need a proper look.' },
+  short: { title: 'Short consultation', text: 'A quick video check for simple questions.' },
+  written: { title: 'Written advice', text: 'Send your question and photos, and get a written reply.' },
+};
+const order = ['long', 'short', 'written'];
+const sortedConsultations = [...consultations].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
+const formatPrice = (pence: number) => `£${(pence / 100).toFixed(2)}`;
+---
+
+<Layout>
+  <NavBar />
+  <main class="profile-page">
+    <section class="profile-header">
+      <div class="header-inner">
+        {vet.imageUrl
+          ? <img class="avatar" src={vet.imageUrl} alt={`Photo of ${displayName}`} />
+          : <div class="avatar avatar-initials" aria-hidden="true">{initials}</div>}
+        <div class="header-text">
+          <span class:list={['role-badge', { 'not-vet': !isVet }]}>{roleLabel}</span>
+          <h1>{displayName}</h1>
+          {vet.specialty && <p class="specialty">{vet.specialty}</p>}
+          {vet.clinicName && <p class="clinic"> {vet.clinicName}</p>}
+        </div>
+      </div>
+    </section>
+
+    <div class="content">
+      <div class="main-col">
+        {vet.bio && (
+          <section class="card">
+            <h2>About</h2>
+            <p>{vet.bio}</p>
+          </section>
+        )}
+
+        {animals.length > 0 && (
+          <section class="card">
+            <h2>Animals {isVet ? 'treated' : 'covered'}</h2>
+            <ul class="chips">
+              {animals.map((a) => <li>{a}</li>)}
+            </ul>
+          </section>
+        )}
+
+        <section class="card">
+          <h2>Consultations</h2>
+          {sortedConsultations.length > 0 ? (
+            <>
+              <div class="consults">
+                {sortedConsultations.map((c) => (
+                  <div class="consult">
+                    <h3>{consultationInfo[c.type]?.title ?? c.type}</h3>
+                    <p>{consultationInfo[c.type]?.text}</p>
+                    <div class="consult-foot">
+                      <span class="price">{formatPrice(c.pricePence)}</span>
+                      {c.durationMinutes > 0 && <span class="duration">{c.durationMinutes} min</span>}
+                    </div>
+                    <a class="button" href={`${base}/Login`}>Book</a>
+                  </div>
+                ))}
+              </div>
+              <p class="note">Prices are set by {isVet ? 'the vet' : 'the expert'} and shown before you pay.</p>
+            </>
+          ) : (
+            <p>This profile isn't taking online consultations yet.</p>
+          )}
+        </section>
+      </div>
+
+      <aside class="side-col">
+        <section class="card">
+          <h2>Verification</h2>
+          {isVet && vet.registrationNumber ? (
+            <p class="verified">Registration checked<br /><span>No. {vet.registrationNumber}</span></p>
+          ) : isVet ? (
+            <p class="unverified">Registration not yet checked.</p>
+          ) : (
+            <p class="unverified">{vet.firstName} is not a vet. Their advice is about care and husbandry, not diagnosis or treatment.</p>
+          )}
+        </section>
+
+        {(vet.clinicName || vet.clinicAddress || vet.openingHours) && (
+          <section class="card">
+            <h2>Practice</h2>
+            {vet.clinicName && <p><strong>{vet.clinicName}</strong></p>}
+            {vet.clinicAddress && <p>{vet.clinicAddress}</p>}
+            {vet.openingHours && <p class="muted">🕒 {vet.openingHours}</p>}
+            {vet.clinicAddress && (
+              <a class="text-link" href={`${base}/map`}>View vets on the map →</a>
+            )}
+          </section>
+        )}
+
+        {(vet.phone || vet.email || vet.website) && (
+          <section class="card">
+            <h2>Contact</h2>
+            <ul class="contact">
+              {vet.phone && <li><a href={`tel:${vet.phone}`}>{vet.phone}</a></li>}
+              {vet.email && <li><a href={`mailto:${vet.email}`}>{vet.email}</a></li>}
+              {vet.website && <li><a href={vet.website} target="_blank" rel="noopener">Website</a></li>}
+            </ul>
+          </section>
+        )}
+
+        <p class="emergency">In an emergency, contact your nearest emergency vet straight away.</p>
+      </aside>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+  .profile-page {
+    padding-top: 50px; /* space for fixed navbar */
+    font-family: 'Quicksand', sans-serif;
+    color: #333745;
+    background: #FAFAF2;
+    min-height: 100vh;
+  }
+
+  /* ===== Header ===== */
+  .profile-header {
+    background: linear-gradient(135deg, #FF6B35 40%, #F7C59F 60%, #EFEFD0 100%);
+    padding: 3rem 2rem;
+    color: #FFFFFF;
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .avatar {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #FFFFFF;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    background: #333745;
+  }
+  .avatar-initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.75rem;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+  .role-badge {
+    display: inline-block;
+    padding: 0.25rem 0.85rem;
+    border-radius: 32px;
+    background: #333745;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .role-badge.not-vet {
+    background: #FFFFFF;
+    color: #333745;
+  }
+  h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    margin: 0.5rem 0 0.25rem;
+    letter-spacing: -0.02em;
+  }
+  .specialty {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+  .clinic {
+    margin: 0.25rem 0 0;
+    opacity: 0.95;
+  }
+
+  /* ===== Layout ===== */
+  .content {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .main-col, .side-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .card {
+    background: #FFFFFF;
+    border: 1px solid #F7C59F;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  }
+  .card h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.25rem;
+  }
+  .card p {
+    margin: 0 0 0.5rem;
+    line-height: 1.6;
+  }
+  .card p:last-child {
+    margin-bottom: 0;
+  }
+  .muted {
+    color: #666;
+    font-size: 0.95rem;
+  }
+
+  /* ===== Animals ===== */
+  .chips {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .chips li {
+    padding: 0.35rem 0.9rem;
+    border-radius: 32px;
+    background: #FFF4EE;
+    border: 1px solid #F7C59F;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  /* ===== Consultations ===== */
+  .consults {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 1rem;
+  }
+  .consult {
+    border: 1px solid #EFEFD0;
+    border-radius: 12px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    background: #FAFAF2;
+  }
+  .consult h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.05rem;
+  }
+  .consult p {
+    font-size: 0.9rem;
+    color: #555;
+    flex: 1;
+  }
+  .consult-foot {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 0.5rem 0 0.75rem;
+  }
+  .price {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #FF6B35;
+  }
+  .duration {
+    font-size: 0.85rem;
+    color: #666;
+  }
+  .button {
+    display: inline-block;
+    text-align: center;
+    background: #333745;
+    color: #FFFFFF;
+    padding: 0.6rem 1.5rem;
+    border-radius: 32px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+  }
+  .button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  }
+  .note {
+    margin-top: 1rem !important;
+    font-size: 0.9rem;
+    color: #666;
+  }
+
+  /* ===== Sidebar ===== */
+  .verified {
+    font-weight: 600;
+  }
+  .verified span {
+    font-weight: 400;
+    font-size: 0.9rem;
+    color: #666;
+  }
+  .unverified {
+    font-size: 0.95rem;
+  }
+  .contact {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .contact a, .text-link {
+    color: #FF6B35;
+    text-decoration: none;
+    font-weight: 600;
+    word-break: break-word;
+  }
+  .contact a:hover, .text-link:hover {
+    text-decoration: underline;
+  }
+  .emergency {
+    margin: 0;
+    padding: 1rem;
+    border-radius: 12px;
+    background: #333745;
+    color: #FFFFFF;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 800px) {
+    .content {
+      grid-template-columns: 1fr;
+      padding: 1.25rem;
+    }
+    .header-inner {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+</style>
