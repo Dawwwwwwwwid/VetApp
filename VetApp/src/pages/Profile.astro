@@ -18,7 +18,7 @@ import Kingas from '../assets/Kingas.png';
                 <div class="profilefield" data-profile-field="name">Name: </div>
                 <div class="profilefield" data-profile-field="address">Address: </div>
                 <div class="profilefield" data-profile-field="petcount">Pet Count: </div>
-                <div class="profilefield" data-profile-field="upcomingconsultation">Upcoming Consultation: </div>
+                <div class="profilefield" data-profile-field="upcomingconsultation">Upcoming Consultation: None</div>
             </div>
             <a class="updatebutton">Update</a>
             <a class="homebutton" href={homepageurl}>Home</a>
@@ -67,7 +67,7 @@ import Kingas from '../assets/Kingas.png';
   nameField.textContent = `Name: ${sessionStorage.getItem("profile-name") ?? ""}`;
   addressField.textContent = `Address: ${sessionStorage.getItem("profile-address") ?? ""}`;
   petcountField.textContent = `Pet Count: ${sessionStorage.getItem("profile-petCount") ?? ""}`;
-  upcomingconsultationField.textContent = `Upcoming Consultation: ${sessionStorage.getItem("profile-upcomingconsultation") ?? ""}`;
+  //upcomingconsultationField.textContent = `Upcoming Consultation: ${sessionStorage.getItem("profile-upcomingconsultation") ?? ""}`;
 
   const activePlan =
     sessionStorage.getItem("vetapp-free") === "true" ? "free" :
