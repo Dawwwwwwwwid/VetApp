@@ -6,6 +6,8 @@ import { Image } from 'astro:assets';
 import star from '../assets/star.png';
 import star2 from '../assets/star2.png';
 import sparkles from '../assets/sparkles.png';
+import Milo from '../assets/Milo.png';
+import Kingas from '../assets/Kingas.png';
 ---
 
 <layout>
@@ -22,10 +24,16 @@ import sparkles from '../assets/sparkles.png';
             <a class="homebutton" href={homepageurl}>Home</a>
         </div>
         <div class="petscard">
-            <div class="pet1card" />
-            <div class="pet2card" />
+            <div class="pet1card">
+                <Image src={Milo} alt="Pet pic 1" />
+            </div>
+            <div class="pet2card">
+                <Image src={Kingas} alt="Pet pic 2" />
+            </div>
             <div class="pet3card" />
             <div class="pet4card" />
+            <div class="pet5card" />
+            <div class="pet6card" />
         </div>
         <div class="plancard">
             <a class="upgradebutton" href={upgradepageurl}>Upgrade</a>
@@ -156,7 +164,7 @@ import sparkles from '../assets/sparkles.png';
         text-align: center;
     }
     .petscard > div{
-        flex: 0 0 calc((100% - 32px) / 3);
+        flex: 0 0 20%;
         height: 20vh;
         min-width: 0;
         box-sizing: border-box;
@@ -164,6 +172,19 @@ import sparkles from '../assets/sparkles.png';
         border-radius: 16px;
         padding: 10px;
         background-color: grey;
+    }
+    .pet1card,
+    .pet2card{
+        padding: 0;
+        overflow: hidden;
+    }
+    .pet1card img,
+    .pet2card img{
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        border-radius: inherit;
     }
     .upgradebutton{
         position: absolute;
