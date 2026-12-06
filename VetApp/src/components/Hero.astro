@@ -7,6 +7,7 @@ const {
 } = Astro.props;
 const loginPageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/Login`;
 const subscriptionsPageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/Subscriptions`;
+const specialistHomeUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/SpecialistHome`;
 ---
 
 <section class="hero">
@@ -23,6 +24,7 @@ const subscriptionsPageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/Sub
         href={loginPageUrl}
         data-subscriptions-url={subscriptionsPageUrl}
       >Become a Member</a>
+      <a class="button" href={specialistHomeUrl}>Vet Login</a>
     </div>
   </div>
 </section>
@@ -106,9 +108,9 @@ const subscriptionsPageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/Sub
   /* Button group with flexbox spacing */
 .button-group {
     display: flex;
-    gap: 2rem;
-    flex-wrap: wrap; /* Allows buttons to wrap on small screens */
-    justify-content: flex-end; /* Align buttons to the right */
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1rem;
 }
 
 .button {
