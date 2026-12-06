@@ -2,6 +2,7 @@
 const upgradepageurl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/Subscriptions`;
 const homepageurl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
 
+import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import star from '../assets/star.png';
 import star2 from '../assets/star2.png';
@@ -10,7 +11,8 @@ import Milo from '../assets/Milo.png';
 import Kingas from '../assets/Kingas.png';
 ---
 
-<layout>
+<Layout>
+  <main class="profile-page">
     <div class="background">
         <div class="profilecard">
             <div class="icon" />
@@ -47,7 +49,8 @@ import Kingas from '../assets/Kingas.png';
             </div>
         </div>
     </div>
-</layout>
+  </main>
+</Layout>
 
 <script>
   const nameField = document.querySelector<HTMLDivElement>('[data-profile-field="name"]');
@@ -85,6 +88,13 @@ import Kingas from '../assets/Kingas.png';
 </script>
 
 <style>
+    @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+    .profile-page,
+    .profile-page * {
+        font-family: 'Quicksand', sans-serif;
+    }
+
     .background{
         position: fixed;
         inset: 0;
