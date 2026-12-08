@@ -1,89 +1,96 @@
 ---
+import Layout from '../layouts/Layout.astro';
+import NavBar from '../components/NavBar.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const profileUrl = `${base}/Profile`;
+const user = Astro.locals.user!;
+
+const pets = [
+    { name: 'Homer', species: 'Dog', photo: '/images/dog.png' },
+    { name: 'Lisa', species: 'Cat', photo: '/images/cat.png' },
+    { name: 'Bart', species: 'Cat', photo: '/images/cat.png' },
+];
 ---
-<layout>
-	<div class="mainPageBoxes">
-		<div class="ProfileBox">
-			<h2>Profile</h2>
-			<p>View and edit your profile information.</p>
-		</div>
 
-		<div class="petBoxes">
-			<h1>Pet Selection</h1>
-			<p>Select a pet to view their profile.</p>
-			<div class="petBox">
-				<img src="/images/dog.png" alt="Dog" width="100" height="100">
-				<h3>Homer</h3>
-				<button>View Pet Profile</button>
-			</div>
+<Layout>
+    <NavBar />
+    <main class="page">
+        <h1 class="page-title">Pet selection</h1>
+        <p class="page-intro">Select a pet to view their profile.</p>
 
-			<div class="petBox">
-				<img src="/images/cat.png" alt="Cat" width="100" height="100">
-				<h3>Lisa</h3>
-				<button>View Pet Profile</button>
-			</div>
+        <div class="columns">
+            <ul class="pets">
+                {pets.map((pet) => (
+                    <li class="card pet">
+                        <img src={pet.photo} alt={`Photo of ${pet.name}`} width="64" height="64" />
+                        <div class="pet-details">
+                            <h2>{pet.name}</h2>
+                            <p class="muted">{pet.species}</p>
+                        </div>
+                        <button class="button secondary" type="button">View pet profile</button>
+                    </li>
+                ))}
+            </ul>
 
-			<div class="petBox">
-				<img src="/images/cat.png" alt="Cat" width="100" height="100">
-				<h3>Bart</h3>
-				<button>View Pet Profile</button>
-			</div>
-
-		</div>
-	</div>
-
-</layout>
+            <aside class="card feature">
+                <p class="eyebrow">Your account</p>
+                <h2>{user.name ?? user.email}</h2>
+                <p>View and edit your profile information.</p>
+                <a class="button accent" href={profileUrl}>Go to profile</a>
+            </aside>
+        </div>
+    </main>
+</Layout>
 
 <style>
+    .columns {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        align-items: start;
+        gap: 20px;
+    }
+    .pets {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .pet {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+    .pet img {
+        border-radius: 50%;
+        object-fit: cover;
+        background-color: var(--cream);
+    }
+    .pet-details {
+        flex: 1;
+    }
+    h2 {
+        margin: 0;
+        font-size: 20px;
+    }
+    .pet-details p {
+        margin: 4px 0 0;
+    }
+    .feature h2 {
+        margin: 8px 0;
+    }
+    .feature p:not(.eyebrow) {
+        margin: 0 0 20px;
+    }
+    .feature .button {
+        display: block;
+    }
 
-	.mainPageBoxes {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		margin-top: 50px;
-		justify-content: space-between;
-		margin-left: 50px;
-		margin-right: 50px;
-	
-	}
-
-	.ProfileBox {
-		background: #505050;
-		border-radius: 10px;
-		width: 300px;
-		text-align: center;
-		margin-bottom: 20px;
-	}
-
-	.petBoxes {
-		background: linear-gradient(135deg, #FF6B35 40%, #F7C59F 60%, #EFEFD0 100%);
-    	padding: 3rem 2rem;
-    	color: #FFFFFF;
-		border-radius: 10px;
-		width: 300px;
-		text-align: center;
-	}
-
-	.petBox {
-		display: flex;
-		flex-direction: row;
-		justify-content: space-between;
-		background-color: #b9b9b9;
-		padding: 20px;
-		border-radius: 10px;
-		margin-bottom: 20px;
-		align-items: center;
-		box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3), 0 6px 12px rgba(0, 0, 0, 0.2);
-	}
-
-	button {
-		background-color: #00345C;
-		color: #FFFFFF;
-		border: none;
-		padding: 10px 20px;
-		border-radius: 5px;
-		cursor: pointer;
-		transition: background-color 150ms ease, transform 150ms ease;
-		border-radius: 50px;
-	}
-
+    @media (max-width: 760px) {
+        .columns {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
 </style>

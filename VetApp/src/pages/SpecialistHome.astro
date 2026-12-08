@@ -2,100 +2,52 @@
 import Layout from '../layouts/Layout.astro';
 import NavBar from '../components/NavBar.astro';
 
-const groups = [
-  { title: 'Forms', text: 'View pet health forms', action: 'View Forms' },
-  { title: 'Appointments', text: 'Review your appointments', action: 'Review' },
-  { title: 'Notes', text: 'Upload appointment notes', action: 'Upload Notes' },
-]
+const tasks = [
+  { icon: '📋', title: 'Forms', text: 'View pet health forms', action: 'View forms' },
+  { icon: '📅', title: 'Appointments', text: 'Review your appointments', action: 'Review' },
+  { icon: '📝', title: 'Notes', text: 'Upload appointment notes', action: 'Upload notes' },
+];
 ---
 
 <Layout>
     <NavBar hideFindAVet />
-    <main class="talk-to-us">
-        <div class="hero">
-        <div class="container">
-            <div class="titlebox">
-                <h1 class="title">Specialist Home</h1>
-            </div>
-            <h2 class="welcome">Welcome</h2>
-        </div>
-    </div>
-    <section class="section">
-        <div class="cards">
-            {groups.map((g) => (
-                <div class="card">
-                <h3>{g.title}</h3>
-                <p>{g.text}</p>
-                <button type="button">{g.action}</button>
-                </div>
+    <main class="page">
+        <h1 class="page-title">Specialist home</h1>
+        <p class="page-intro">Welcome back. Here's what you can do today.</p>
+
+        <div class="tasks">
+            {tasks.map((t) => (
+                <section class="card">
+                    <span class="icon" aria-hidden="true">{t.icon}</span>
+                    <h2>{t.title}</h2>
+                    <p>{t.text}</p>
+                    <button class="button primary" type="button">{t.action}</button>
+                </section>
             ))}
         </div>
-    </section>
     </main>
 </Layout>
 
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
-
-    :global(html),
-    :global(body),
-    :global(.talk-to-us),
-    :global(.talk-to-us *) {
-        font-family: 'Quicksand', sans-serif;
+    .tasks {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 20px;
     }
-
-    .hero{
-    padding: 4rem 4rem 4rem;
-    background: linear-gradient(135deg, #FF6B35 40%, #F7C59F 60%, #EFEFD0 90%
-     100%);
-    position: relative;
-    overflow: hidden;
-    min-height: 30vh;
-    display: flex;
-    align-items: center;
-    font-family: 'Quicksand', sans-serif;
-    color: #FFFF;
-    justify-content: center;
-    text-align: left;
+    .card {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
     }
-    .container {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 2rem;
-    flex-wrap: wrap; /* Stacks on small screens */
+    .icon {
+        font-size: 28px;
     }
-    .titlebox {
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    border-radius: 16px;
-    padding: 2rem 2.5rem;
-    max-width: 32rem;
+    h2 {
+        margin: 12px 0 8px;
+        font-size: 20px;
     }
-    .title {
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    margin: 0;
+    p {
+        margin: 0 0 20px;
+        flex: 1;
     }
-    .welcome {
-    margin: 0;
-    color: #333745;
-    position: relative;
-    z-index: 1;
-    font-size: clamp(1.5rem, 3vw, 2.25rem);
-    font-weight: 600;
-    }
-    .section { padding: 4rem 2rem; color: #333745; text-align: center; }
-    h2 { font-size: 2rem; margin: 0 0 0.5rem; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; max-width: 1100px; margin: 0 auto; }
-    .card { background: #FFFFFF; border: 1px solid #F7C59F; border-radius: 16px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.05); display: flex; flex-direction: column; align-items: center; }
-    .card button { margin-top: 1.5rem; background: #333745; border: none; color: #FFFFFF; padding: 0.75rem 2rem; border-radius: 32px; font-size: 1rem; cursor: pointer; transition: all 0.3s ease; }
-    .card button:hover,
-    .card button:focus-visible { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
-    h3 { margin: 0.75rem 0 0.5rem; font-size: 1.15rem; }
-    p { margin: 0; }
 </style>

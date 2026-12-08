@@ -4,15 +4,28 @@ const homepageurl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
 const talktousurl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/TalkToUs`;
 const findaveturl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/FindSpecialists`;
 const profilepageurl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/Profile`;
+const loginpageurl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/Login`;
+const logouturl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/Logout`;
+const user = Astro.locals.user;
 ---
 
 <div class="navigationBar">
   <h3><a class="homeLink" href={import.meta.env.BASE_URL}>PetNest</a></h3>
   <ul>
-    <li><a href={homepageurl}>Home</a></li>
     <li><a href={talktousurl}>Talk To Us</a></li>
     {!hideFindAVet && <li><a href={findaveturl}>Find a Vet</a></li>}
-    <li><a href={profilepageurl}>Profile</a></li>
+    {user ? (
+      <>
+        <li><a href={profilepageurl}>Profile</a></li>
+        <li>
+          <form method="POST" action={logouturl}>
+            <button class="logoutButton" type="submit">Log out</button>
+          </form>
+        </li>
+      </>
+    ) : (
+      <li><a href={loginpageurl}>Log in</a></li>
+    )}
   </ul>
 </div>
 
@@ -62,6 +75,20 @@ ul li a {
   padding: 14px 16px;
   text-decoration: none;
   float: right;
+}
+
+.logoutButton {
+  display: block;
+  background: none;
+  border: none;
+  color: #FFFFFF;
+  padding: 14px 16px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.logoutButton:hover {
+  background-color: #20222b;
 }
 
 ul li a:hover {

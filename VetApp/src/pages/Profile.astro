@@ -1,76 +1,157 @@
 ---
-const upgradepageurl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/Subscriptions`;
-const homepageurl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
-
 import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import star from '../assets/star.png';
 import star2 from '../assets/star2.png';
 import sparkles from '../assets/sparkles.png';
-import Milo from '../assets/Milo.png';
-import Kingas from '../assets/Kingas.png';
+import { pets } from '../data/pets';
+import NavBar from '../components/NavBar.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const upgradepageurl = `${base}/Subscriptions`;
+const homepageurl = `${base}/`;
+
+// The middleware only lets logged-in users reach this page.
+const user = Astro.locals.user!;
+
+const displayName = user.name ?? user.email;
+const initials = displayName.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join('');
+
+// Pets come from the sample data shared with the PetProfile page, until they're in the database.
+const petProfileUrl = (name: string) =>
+    `${import.meta.env.BASE_URL.replace(/\/$/, '')}/PetProfile?pet=${encodeURIComponent(name)}`;
+
+// Placeholder reminder settings until they are saved in the database.
+const reminders = [
+    { name: 'Vaccinations due', inApp: true, email: true },
+    { name: 'Medication doses and refills', inApp: true, email: false },
+    { name: 'Appointment confirmations', inApp: true, email: true },
+];
+
+// Fill from the database once payments are recorded, e.g. { date: '3 Dec 2026', amount: '£5.99', status: 'Paid' }
+const payments: { date: string; amount: string; status: string }[] = [];
 ---
 
 <Layout>
-  <main class="profile-page">
-    <div class="background">
-        <div class="profilecard">
-            <div class="icon" />
-            <div class="profiledetails">
-                <div class="profilefield" data-profile-field="name">Name: </div>
-                <div class="profilefield" data-profile-field="address">Address: </div>
-                <div class="profilefield" data-profile-field="petcount">Pet Count: </div>
-                <div class="profilefield" data-profile-field="upcomingconsultation">Upcoming Consultation: None</div>
+    <NavBar />
+    <main class="profile-page">
+        <h1>Your account</h1>
+
+        <div class="columns">
+            <div class="column">
+                <section class="card">
+                    <h2>Personal details</h2>
+                    <div class="avatar" aria-hidden="true">{initials}</div>
+                    <div class="details">
+                        <div class="field" data-profile-field="name">
+                            <label for="name">Full name</label>
+                            <input id="name" type="text" value={displayName} readonly />
+                        </div>
+                        <div class="field" data-profile-field="email">
+                            <label for="email">Email</label>
+                            <input id="email" type="email" value={user.email} readonly />
+                        </div>
+                        <div class="field full" data-profile-field="address">
+                            <label for="address">Address</label>
+                            <input id="address" type="text" value={user.address ?? ''} readonly />
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <button class="button primary" type="button">Update</button>
+                        <button class="button secondary" type="button">Change password</button>
+                        <a class="button secondary" href={homepageurl}>Home</a>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="cardheading">
+                        <h2>My pets</h2>
+                        <button class="textbutton" type="button">+ Add pet</button>
+                    </div>
+                    <ul class="pets">
+                        {pets.map((pet) => (
+                            <li class="pet">
+                                <Image src={pet.photo} alt={`Photo of ${pet.name}`} width={96} height={96} />
+                                <h3>{pet.name}</h3>
+                                <a class="textbutton" href={petProfileUrl(pet.name)} aria-label={`Open profile for ${pet.name}`}>Open profile</a>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+
+                <section class="card">
+                    <h2>Reminders and notifications</h2>
+                    <table class="reminders">
+                        <thead>
+                            <tr>
+                                <th scope="col">Reminder</th>
+                                <th scope="col">In-app</th>
+                                <th scope="col">Email</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {reminders.map((reminder) => (
+                                <tr>
+                                    <th scope="row">{reminder.name}</th>
+                                    <td>{reminder.inApp ? 'On' : 'Off'}</td>
+                                    <td>{reminder.email ? 'On' : 'Off'}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </section>
             </div>
-            <a class="updatebutton">Update</a>
-            <a class="homebutton" href={homepageurl}>Home</a>
+
+            <div class="column">
+                <section class="card plancard">
+                    <p class="eyebrow">Current plan</p>
+                    <div class="planheading">
+                        <div class="plantext">
+                            <h2>None</h2>
+                        </div>
+                        <div class="planicon">
+                            <Image src={star} alt="Free plan icon" data-plan="free" />
+                            <Image src={star2} alt="Basic plan icon" data-plan="basic" />
+                            <Image src={sparkles} alt="Plus plan icon" data-plan="plus" />
+                        </div>
+                    </div>
+                    <a class="button upgradebutton" href={upgradepageurl}>Upgrade</a>
+                </section>
+
+                <section class="card">
+                    <h2>Billing</h2>
+                    {payments.length === 0 ? (
+                        <p class="muted">No payments yet.</p>
+                    ) : (
+                        <ul class="payments">
+                            {payments.map((payment) => (
+                                <li>
+                                    <span>{payment.date}</span>
+                                    <strong>{payment.amount} · {payment.status}</strong>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    <button class="textbutton billing-action" type="button">Update payment method</button>
+                </section>
+
+                <section class="card" data-profile-field="upcomingconsultation">
+                    <h2>Upcoming consultation</h2>
+                    <p class="muted">None</p>
+                </section>
+            </div>
         </div>
-        <div class="petscard">
-            <div class="pet1card">
-                <Image src={Milo} alt="Pet pic 1" />
-            </div>
-            <div class="pet2card">
-                <Image src={Kingas} alt="Pet pic 2" />
-            </div>
-            <div class="pet3card" />
-            <div class="pet4card" />
-            <div class="pet5card" />
-            <div class="pet6card" />
-        </div>
-        <div class="plancard">
-            <a class="upgradebutton" href={upgradepageurl}>Upgrade</a>
-            <div class="planicon">
-                <Image src={star} alt="Free plan icon" data-plan="free" />
-                <Image src={star2} alt="Basic plan icon" data-plan="basic" />
-                <Image src={sparkles} alt="Plus plan icon" data-plan="plus" />
-            </div>
-            <div class="plantext">
-                <h2>None</h2>
-            </div>
-        </div>
-    </div>
-  </main>
+    </main>
 </Layout>
 
 <script>
-  const nameField = document.querySelector<HTMLDivElement>('[data-profile-field="name"]');
-  const addressField = document.querySelector<HTMLDivElement>('[data-profile-field="address"]');
-  const petcountField = document.querySelector<HTMLDivElement>('[data-profile-field="petcount"]');
-  const upcomingconsultationField = document.querySelector<HTMLDivElement>('[data-profile-field="upcomingconsultation"]');
   const planText = document.querySelector<HTMLHeadingElement>(".plantext h2");
-
-  if (!nameField || !addressField || !petcountField || !upcomingconsultationField) {
-    throw new Error("A profile detail field was not found.");
-  }
 
   if (!planText) {
     throw new Error("Plan text was not found.");
   }
 
-  nameField.textContent = `Name: ${sessionStorage.getItem("profile-name") ?? ""}`;
-  addressField.textContent = `Address: ${sessionStorage.getItem("profile-address") ?? ""}`;
-  petcountField.textContent = `Pet Count: ${sessionStorage.getItem("profile-petCount") ?? ""}`;
-  //upcomingconsultationField.textContent = `Upcoming Consultation: ${sessionStorage.getItem("profile-upcomingconsultation") ?? ""}`;
+  // The chosen plan is still kept in the browser until subscriptions are saved to the database.
 
   const activePlan =
     sessionStorage.getItem("vetapp-free") === "true" ? "free" :
@@ -85,220 +166,267 @@ import Kingas from '../assets/Kingas.png';
   document.querySelectorAll<HTMLImageElement>(".planicon [data-plan]").forEach((icon) => {
     icon.hidden = icon.dataset.plan !== activePlan;
   });
+
+  // Hide the circle behind the icon when there is no plan.
+  const planIcon = document.querySelector<HTMLDivElement>(".planicon");
+  if (planIcon) {
+    planIcon.hidden = activePlan === null;
+  }
 </script>
 
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
 
+    :global(body) {
+        margin: 0;
+        background-color: #EFEFD0;
+    }
     .profile-page,
     .profile-page * {
+        box-sizing: border-box;
         font-family: 'Quicksand', sans-serif;
     }
-
-    .background{
-        position: fixed;
-        inset: 0;
-        box-sizing: border-box;
-        background: #EFEFD0;
+    .profile-page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: calc(var(--nav-height) + 32px) 24px 48px;
+        color: #333745;
     }
-    .profilecard{
-        position: absolute;
-        top: 35%;
-        left: 33.75%;
-        width: 55%;
-        height: 55vh;
-        box-sizing: border-box;
-        background: #FFFFFF;
+    h1,
+    h2,
+    h3 {
+        color: #004E89;
+    }
+    h1 {
+        margin: 0 0 24px;
+        font-size: 32px;
+    }
+    h2 {
+        margin: 0 0 16px;
+        font-size: 20px;
+    }
+    .columns {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        align-items: start;
+        gap: 20px;
+    }
+    .column {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+    .card {
+        padding: 24px;
+        background-color: #FFFFFF;
         border: 1px solid #F7C59F;
         border-radius: 16px;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-        transform: translate(-50%, -50%);
     }
-    .petscard{
-        position: absolute;
-        top: 80%;
-        left: 50%;
-        width: 87.5%;
-        height: 25vh;
-        box-sizing: border-box;
-        background: #FFFFFF;
-        border: 1px solid #F7C59F;
-        border-radius: 16px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-        transform: translate(-50%, -50%);
+    .avatar {
         display: flex;
         align-items: center;
-        gap: 16px;
-        padding: 16px;
-        overflow-x: auto;
-        overflow-y: hidden;
-    }
-    .plancard{
-        position: absolute;
-        top: 35%;
-        left: 78.75%;
-        width: 30%;
-        height: 55vh;
-        box-sizing: border-box;
-        background: #FFFFFF;
-        border: 1px solid #F7C59F;
-        border-radius: 16px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-        transform: translate(-50%, -50%);
-    }
-    .icon{
-        position: absolute;
-        top: 10%;
-        left: 8%;
-        width: 16vh;
-        height: 16vh;
-        background-color: #F7C59F;
-        border-radius: 50%;
-        align-items: center;
         justify-content: center;
+        width: 72px;
+        height: 72px;
+        margin-bottom: 16px;
+        border-radius: 50%;
+        background-color: #004E89;
+        color: #FFFFFF;
+        font-size: 24px;
+        font-weight: 700;
     }
-    .profiledetails{
-        position: absolute;
-        top: 50%;
-        left: 8%;
-        width: 85%;
-        height: 40%;
+    .details {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .field.full {
+        grid-column: 1 / -1;
+    }
+    .field label {
+        font-size: 13px;
+        font-weight: 600;
+    }
+    .field input {
+        width: 100%;
+        height: 42px;
+        padding: 0 12px;
+        border: 1px solid #F7C59F;
+        border-radius: 10px;
+        background-color: #FFFFFF;
+        color: #333745;
+        font-size: 15px;
+    }
+    .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 20px;
+    }
+    .button {
+        display: inline-block;
+        padding: 10px 20px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 700;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+    .primary {
+        background-color: #004E89;
+        color: #FFFFFF;
+    }
+    .secondary {
+        border-color: #1A659E;
+        background-color: #FFFFFF;
+        color: #1A659E;
+    }
+    .pets {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .pet {
+        padding: 16px;
+        border: 1px solid #F7C59F;
+        border-radius: 12px;
+    }
+    .pet img {
+        display: block;
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    .pet h3 {
+        margin: 12px 0 0;
+        font-size: 16px;
+    }
+    .cardheading {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
         gap: 12px;
     }
-    .profilefield{
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-sizing: border-box;
-        padding: 8px;
-        border-radius: 12px;
-        background-color: #333745;
-        color: #FFFFFF;
-        text-align: center;
-    }
-    .petscard > div{
-        flex: 0 0 20%;
-        height: 20vh;
-        min-width: 0;
-        box-sizing: border-box;
-        border: 1px solid #F7C59F;
-        border-radius: 16px;
-        padding: 10px;
-        background-color: #FFFFFF;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-    }
-    .petscard > .pet1card,
-    .petscard > .pet2card{
+    .textbutton {
         padding: 0;
-        overflow: hidden;
-    }
-    .pet1card img,
-    .pet2card img{
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: fill;
-        border-radius: inherit;
-    }
-    .upgradebutton{
-        position: absolute;
-        top: 82.5%;
-        left: 50%;
-        width: 30%;
-        height: 15%;
-        box-sizing: border-box;
-        transform: translate(-50%, -50%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background-color: #FF6B35;
-        border: 1px solid white;
-        border-radius: 16px;
-        padding: 10px 24px;
-        color: white;
-        text-decoration: none;
+        border: none;
+        background: none;
+        color: #1A659E;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: underline;
         cursor: pointer;
-        transition: all 0.3s ease;
     }
-    .upgradebutton:hover,
-    .updatebutton:hover,
-    .homebutton:hover{
-        transform: translate(-50%, -50%) translateY(-3px);
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    .pet .textbutton {
+        margin-top: 8px;
     }
-    .planicon{
-        position: absolute;
-        top: 10%;
-        left: 50%;
-        width: 16vh;
-        height: 16vh;
-        transform: translateX(-50%);
-        background-color: #F7C59F;
-        border-radius: 50%;
+    .reminders {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+    .reminders th,
+    .reminders td {
+        padding: 10px 8px 10px 0;
+        border-bottom: 1px solid #F7C59F;
+        text-align: left;
+    }
+    .reminders thead th {
+        color: #1A659E;
+        font-size: 13px;
+    }
+    .reminders tr > :not(:first-child) {
+        width: 64px;
+    }
+    .reminders tbody tr:last-child > * {
+        border-bottom: none;
+    }
+    .billing-action {
+        margin-top: 16px;
+    }
+    .payments {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 14px;
+    }
+    .payments li {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 0;
+        border-bottom: 1px solid #F7C59F;
+    }
+    .plancard {
+        background-color: #004E89;
+        border-color: #004E89;
+        color: #FFFFFF;
+    }
+    .eyebrow {
+        margin: 0;
+        color: #F7C59F;
+        font-size: 13px;
+        font-weight: 700;
+    }
+    .planheading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 64px;
+        margin: 8px 0 16px;
+    }
+    .plantext h2 {
+        margin: 0;
+        color: #FFFFFF;
+        font-size: 32px;
+    }
+    .planicon {
         display: flex;
         align-items: center;
         justify-content: center;
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background-color: #F7C59F;
     }
-    .planicon img{
-        width: 60px;
-        height: 60px;
+    .planicon[hidden] {
+        display: none;
+    }
+    .planicon img {
+        width: 36px;
+        height: 36px;
         object-fit: contain;
     }
-    .plantext{
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 85%;
-        transform: translate(-50%, -50%);
-        color: #333745;
-        text-align: center;
-    }
-    .plantext h2{
-        font-size: 36px;
-    }
-    .updatebutton{
-        position: absolute;
-        top: 25%;
-        left: 45%;
-        width: 30%;
-        height: 18%;
-        box-sizing: border-box;
-        transform: translate(-50%, -50%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
+    .upgradebutton {
+        display: block;
         background-color: #FF6B35;
-        border: 1px solid white;
-        border-radius: 16px;
-        padding: 10px 24px;
-        color: white;
-        text-decoration: none;
-        cursor: pointer;
-        transition: all 0.3s ease;
+        color: #FFFFFF;
     }
-    .homebutton{
-        position: absolute;
-        top: 25%;
-        left: 78%;
-        width: 30%;
-        height: 18%;
-        box-sizing: border-box;
-        transform: translate(-50%, -50%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
-        background-color: #FF6B35;
-        border: 1px solid white;
-        border-radius: 16px;
-        padding: 10px 24px;
-        color: white;
-        text-decoration: none;
-        cursor: pointer;
-        transition: all 0.3s ease;
+    .muted {
+        margin: 0;
+    }
+
+    @media (max-width: 760px) {
+        .columns,
+        .details {
+            grid-template-columns: minmax(0, 1fr);
+        }
     }
 </style>

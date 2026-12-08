@@ -1,160 +1,97 @@
 ---
+import Layout from '../layouts/Layout.astro';
+import NavBar from '../components/NavBar.astro';
+
+import { getVet, consultationInfo, consultationOrder, vetDisplayName, formatPrice } from '../data/vets';
+
+const user = Astro.locals.user!;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+// Coming from a vet profile's Book button: ?vet=<id>&type=<long|short|written>.
+// Only the ids come from the link; names and prices are looked up here, so they can't be edited in the URL.
+const vet = getVet(Astro.url.searchParams.get('vet'));
+const requestedType = Astro.url.searchParams.get('type');
+const vetName = vet ? vetDisplayName(vet) : '';
+
+const typeOptions = vet
+    ? [...vet.consultations]
+        .sort((a, b) => consultationOrder.indexOf(a.type) - consultationOrder.indexOf(b.type))
+        .map((c) => ({
+            value: c.type,
+            label: `${consultationInfo[c.type].title} · ${formatPrice(c.pricePence)}${c.durationMinutes ? ` · ${c.durationMinutes} min` : ''}`,
+        }))
+    : consultationOrder.map((type) => ({ value: type, label: consultationInfo[type].title }));
+
+const selectedType = typeOptions.some((o) => o.value === requestedType) ? requestedType : '';
+const vetProfileUrl = vet ? `${base}/VetProfile?id=${encodeURIComponent(vet.id)}` : '';
 ---
-<layout>
-    <div class="digitalAppointmentCardCreationPage">
-        <button class="back-button"> Back </button>
-        <h2>Digital Appointment Card</h2>
-        <div class="appointmentCard">
-            <div class = selectPetStrip>
-                <button class="leftCarousel"> prev </button>
-                <img class="petImage" src="/images/dog.png" alt="Pet Image" width="50" height="50">
-                <p class="petName">Homer</p>
-                <button class="rightCarousel"> next </button>
+<Layout>
+    <NavBar />
+    <main class="page">
+        <button class="textbutton back-button" type="button">&lt; Back</button>
+        <h1 class="page-title">Digital appointment card</h1>
+        <p class="page-intro">Choose a pet, a vet and some times that suit you.</p>
+
+        <section class="card appointment">
+            <div class="cardheading">
+                <div class="selectPetStrip">
+                    <button class="button secondary leftCarousel" type="button" aria-label="Previous pet">&lt;</button>
+                    <img class="petImage" src="/images/dog.png" alt="Pet Image" width="56" height="56">
+                    <p class="petName">Homer</p>
+                    <button class="button secondary rightCarousel" type="button" aria-label="Next pet">&gt;</button>
+                </div>
                 <p class="status">Status: Pending</p>
             </div>
 
             <div class="InfoBoxes">
-                <div class = "mainInfo">                        <p>Owner Name: John Doe</p>
-                    <input type="text" placeholder="Enter Vets" />
-                    <select aria-label="Appointment Type">
-                        <option value="" disabled selected>Select Appointment Type</option>
-                    </select>
+                <div class="column">
+                    <h2>Details</h2>
+                    <div class="field">
+                        <label>Owner</label>
+                        <p class="owner">{user.name ?? user.email}</p>
+                    </div>
+                    <div class="field">
+                        <label for="vet">Vet</label>
+                        {vet ? (
+                            <>
+                                <input class="input" id="vet" type="text" value={vetName} readonly />
+                                <a class="textbutton change-vet" href={vetProfileUrl}>View {vetName}'s profile</a>
+                            </>
+                        ) : (
+                            <input class="input" id="vet" type="text" placeholder="Enter vet" />
+                        )}
+                    </div>
+                    <div class="field">
+                        <label for="type">Appointment type</label>
+                        <select class="input" id="type">
+                            <option value="" disabled selected={!selectedType}>Select appointment type</option>
+                            {typeOptions.map((o) => (
+                                <option value={o.value} selected={o.value === selectedType}>{o.label}</option>
+                            ))}
+                        </select>
+                        {vet && <p class="price-note">Prices are set by the vet and shown before you pay.</p>}
+                    </div>
                 </div>
 
-                <div class="possibleDate">
-                    <input type="date" placeholder="Select Date" />
-                    <input type="time" placeholder="Select Time" />
-                    <button class="addDateTime">Add Appointment Slot</button>
-                    <p>Dates and times here</p>
+                <div class="column">
+                    <h2>Possible times</h2>
+                    <div class="field">
+                        <label for="date">Date</label>
+                        <input class="input" id="date" type="date" />
+                    </div>
+                    <div class="field">
+                        <label for="time">Time</label>
+                        <input class="input" id="time" type="time" />
+                    </div>
+                    <button class="button secondary addDateTime" type="button">Add appointment slot</button>
+                    <p class="muted">Dates and times here</p>
                 </div>
             </div>
 
-            <button>Submit Request</button>
-        </div>
-    </div>
-
-</layout>
-
-<style>
-    .digitalAppointmentCardCreationPage {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        width: 100%;
-        height: 100vh;
-        box-sizing: border-box;
-        overflow: hidden;
-        background: linear-gradient(135deg, #FF6B35 40%, #F7C59F 60%, #EFEFD0 100%);
-        padding: 3rem 2rem;
-  
-    }
-
-    .appointmentCard {
-        background-color: #FFFFFF;
-        padding: 20px;
-        border-radius: 50px;
-        width: min(640px, calc(100vw - 32px));
-        box-sizing: border-box;
-        text-align: center;
-        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3), 0 6px 12px rgba(0, 0, 0, 0.2);
-    }
-
-    .selectPetStrip {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        justify-content: flex-start;
-        gap: 12px;
-        margin-bottom: 20px;
-    }
-
-    .InfoBoxes {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        align-items: start;
-        gap: 16px;
-        margin-bottom: 20px;
-        text-align: left;
-    }
-
-    .mainInfo {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        min-width: 0;
-    }
-
-    .possibleDate {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        min-width: 0;
-    }
-
-    .mainInfo input,
-    .mainInfo select,
-    .possibleDate input {
-        box-sizing: border-box;
-        width: 100%;
-        padding: 10px;
-        background-color: #FFFFFF;
-        border: none;
-        border-radius: 10px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-    }   
-
-    .appointmentCard button,
-    .digitalAppointmentCardCreationPage > button {
-        background-color: #00345C;
-        color: white;
-        padding: 10px 20px;
-        border: none;
-        border-radius: 40px;
-        cursor: pointer;
-        transition: background-color 150ms ease, transform 150ms ease;
-    }
-
-    .digitalAppointmentCardCreationPage > button {
-        position: fixed;
-        top: 16px;
-        left: 16px;
-        z-index: 1;
-    }
-
-    .appointmentCard button:hover,
-    .digitalAppointmentCardCreationPage > button:hover,
-    .appointmentCard button:focus-visible,
-    .digitalAppointmentCardCreationPage > button:focus-visible {
-        background-color: #00345C;
-    }
-
-    .appointmentCard button:active,
-    .digitalAppointmentCardCreationPage > button:active {
-        background-color: #004E89;
-        transform: scale(0.97);
-    }
-
-    .status {
-        margin: 0 0 0 auto;
-        font-weight: bold;
-        color: #FF0000;
-    }
-
-    h2 {
-        color: #FFFFFF;
-    }
-    input[type="date"]::-webkit-calendar-picker-indicator,
-    input[type="time"]::-webkit-calendar-picker-indicator {
-        border:none;
-        border-radius: 10px;
-        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3), 0 6px 12px rgba(0, 0, 0, 0.2);
-    }
-
-  
-
-</style>
-
+            <button class="button primary submit" type="button">Submit request</button>
+        </section>
+    </main>
+</Layout>
 <script>
 
     const pets = Object.entries({
@@ -177,7 +114,7 @@
         }
     };
 
-    const backButton = document.querySelector('.digitalAppointmentCardCreationPage > button.back-button')
+    const backButton = document.querySelector('.back-button')
     backButton?.addEventListener('click', () => {
         window.history.back();
     });
@@ -196,3 +133,94 @@
     displayCurrentPet();
 
 </script>
+<style>
+    .back-button {
+        margin-bottom: 12px;
+    }
+    .appointment {
+        max-width: 760px;
+    }
+    .cardheading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--peach);
+    }
+    .selectPetStrip {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .selectPetStrip .button {
+        padding: 6px 12px;
+    }
+    .petImage {
+        border-radius: 50%;
+        object-fit: cover;
+        background-color: var(--cream);
+    }
+    .petName {
+        margin: 0;
+        min-width: 4rem;
+        color: var(--azure);
+        font-size: 20px;
+        font-weight: 700;
+    }
+    .status {
+        margin: 0;
+        padding: 6px 12px;
+        border-radius: var(--radius-control);
+        background-color: var(--tint);
+        color: var(--orange);
+        font-size: 14px;
+        font-weight: 700;
+    }
+    .InfoBoxes {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+        margin-bottom: 24px;
+    }
+    .column {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    h2 {
+        margin: 0;
+        font-size: 20px;
+    }
+    .input[readonly] {
+        background-color: var(--tint);
+    }
+    .change-vet {
+        align-self: flex-start;
+        font-size: 13px;
+    }
+    .price-note {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+    }
+    .owner {
+        margin: 0;
+        font-weight: 600;
+    }
+    .column .muted {
+        margin: 0;
+        font-size: 14px;
+    }
+    .submit {
+        width: 100%;
+    }
+
+    @media (max-width: 640px) {
+        .InfoBoxes {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+</style>

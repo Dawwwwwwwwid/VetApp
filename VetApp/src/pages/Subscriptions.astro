@@ -1,53 +1,57 @@
 ---
+import Layout from '../layouts/Layout.astro';
 import NavBar from '../components/NavBar.astro';
 import { Image } from 'astro:assets';
 import star from '../assets/star.png';
 import star2 from '../assets/star2.png';
 import sparkles from '../assets/sparkles.png';
 
-
 const homePageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
 ---
 
-<layout>
-	<NavBar />
-    <div class="background">
-        <p>Each subscription contains the previous subscription as standard!</p>
-    </div>
-    <div class="freesub">
-        <div class="freeicon">
-            <Image src={star} alt="star.png" class="freeimage" />
+<Layout>
+    <NavBar />
+    <main class="page">
+        <h1 class="page-title">Choose a plan</h1>
+        <p class="page-intro">Each plan includes everything in the plan before it.</p>
+
+        <div class="plans">
+            <section class="card plan">
+                <div class="planicon"><Image src={star} alt="" /></div>
+                <h2>Free</h2>
+                <p class="price">£0<span>/month</span></p>
+                <ul>
+                    <li>Book and manage consultations</li>
+                </ul>
+                <a class="button secondary freebutton" href={homePageUrl}>Choose Free</a>
+            </section>
+
+            <section class="card plan feature">
+                <p class="eyebrow">Most popular</p>
+                <div class="planicon"><Image src={star2} alt="" /></div>
+                <h2>Basic</h2>
+                <p class="price">£5.99<span>/month</span></p>
+                <ul>
+                    <li>Pet profiles</li>
+                    <li>Chatbot</li>
+                    <li>Local vet &amp; shop map</li>
+                </ul>
+                <a class="button accent basicbutton" href={homePageUrl}>Choose Basic</a>
+            </section>
+
+            <section class="card plan">
+                <div class="planicon"><Image src={sparkles} alt="" /></div>
+                <h2>Plus</h2>
+                <p class="price">£10.99<span>/month</span></p>
+                <ul>
+                    <li>Priority access (non-emergency) consultations</li>
+                    <li>Written advice from vets via pet health forms</li>
+                </ul>
+                <a class="button primary plusbutton" href={homePageUrl}>Choose Plus</a>
+            </section>
         </div>
-        <div class="freetext">
-            <h2>Free</h2>
-            <p>Book and manage consultations</p>
-        </div>
-        <a class="freebutton" href={homePageUrl}>&pound;0</a>
-    </div>
-    <div class="basicsub">
-        <div class="basicicon">
-            <Image src={star2} alt="star2.png" class="basicimage" />
-        </div>
-        <div class="basictext">
-            <h2>Basic</h2>
-            <p>Pet Profiles</p>
-            <p>Chatbot</p>
-            <p>Local vet & shop map</p>
-        </div>
-        <a class="basicbutton" href={homePageUrl}>&pound;5.99</a>
-    </div>
-    <div class="plussub">
-        <div class="plusicon">
-            <Image src={sparkles} alt="sparkles.png" class="plusimage" />
-        </div>
-        <div class="plustext">
-            <h2>Plus</h2>
-            <p>Priority access (non-emergency) consultations</p>
-            <p>Written advice from vets via pet health forms</p>
-        </div>
-        <a class="plusbutton" href={homePageUrl}>&pound;10.99</a>
-    </div>
-</layout>
+    </main>
+</Layout>
 
 <script>
     const freeLink = document.querySelector<HTMLAnchorElement>(".freebutton");
@@ -82,151 +86,49 @@ const homePageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
 </script>
 
 <style>
-    .freesub{
-        position: absolute;
-        top: 55%;
-        left: 20%;
-        width: 25%;
-        height: 50vh;
-        box-sizing: border-box;
-        background: linear-gradient(135deg, #FF6B35 40%, #F7C59F 60%, #EFEFD0 90% 100%);
-        border-radius: 16px;
-        transform: translate(-50%, -50%);
+    .plans {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        align-items: stretch;
+        gap: 20px;
     }
-    .freeicon{
-        position: absolute;
-        transform: translate(-50%, -50%);
-        top: 20%;
-        left: 50%;
-        width: 10vh;
-        height: 10vh;
-        background-color: white;
-        border-radius: 50%;
+    .plan {
+        display: flex;
+        flex-direction: column;
+    }
+    .planicon {
+        display: flex;
         align-items: center;
         justify-content: center;
-    }
-    .basicsub{
-        position: absolute;
-        top: 55%;
-        left: 50%;
-        width: 25%;
-        height: 50vh;
-        box-sizing: border-box;
-        background: linear-gradient(135deg, #FF6B35 40%, #F7C59F 60%, #EFEFD0 90% 100%);
-        border-radius: 16px;
-        transform: translate(-50%, -50%);
-    }
-    .basicicon{
-        position: absolute;
-        transform: translate(-50%, -50%);
-        top: 20%;
-        left: 50%;
-        width: 10vh;
-        height: 10vh;
-        background-color: white;
+        width: 64px;
+        height: 64px;
+        margin-top: 8px;
         border-radius: 50%;
-        align-items: center;
-        justify-content: center;
+        background-color: var(--peach);
     }
-    .plussub{
-        position: absolute;
-        top: 55%;
-        left: 80%;
-        width: 25%;
-        height: 50vh;
-        box-sizing: border-box;
-        background: linear-gradient(135deg, #FF6B35 40%, #F7C59F 60%, #EFEFD0 90% 100%);
-        border-radius: 16px;
-        transform: translate(-50%, -50%);
+    .planicon img {
+        width: 36px;
+        height: 36px;
+        object-fit: contain;
     }
-    .plusicon{
-        position: absolute;
-        transform: translate(-50%, -50%);
-        top: 20%;
-        left: 50%;
-        width: 10vh;
-        height: 10vh;
-        background-color: white;
-        border-radius: 50%;
-        align-items: center;
-        justify-content: center;
+    h2 {
+        margin: 16px 0 4px;
+        font-size: 24px;
     }
-    .freetext,
-    .basictext,
-    .plustext{
-        position: absolute;
-        top: 35%;
-        left: 7.5%;
-        width: 85%;
-        color: white;
-        text-align: center;
+    .price {
+        margin: 0 0 16px;
+        font-size: 28px;
+        font-weight: 700;
     }
-    .freetext h2,
-    .basictext h2,
-    .plustext h2{
-        margin: 0 0 12px;
+    .price span {
+        font-size: 14px;
+        font-weight: 400;
+        opacity: 0.8;
     }
-    .freetext p,
-    .basictext p,
-    .plustext p{
-        margin: 0;
-    }
-    .background{
-        position: absolute;
-        top: 80%;
-        left: 7.5%;
-        width: 85%;
-        color: black;
-        text-align: center;
-    }
-    .freebutton,
-    .basicbutton,
-    .plusbutton{
-        position: absolute;
-        top: 82.5%;
-        left: 50%;
-        transform: translateX(-50%);
-        display: inline-block;
-        background-color: #FF6B35;
-        border: 1px solid white;
-        border-radius: 16px;
-        padding: 10px 24px;
-        color: white;
-        text-decoration: none;
-        cursor: pointer;
-        transition: all 0.3s ease;
-    }
-    .freebutton:hover,
-    .basicbutton:hover,
-    .plusbutton:hover{
-        transform: translate(-50%, -2px);
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-    }
-    .freeimage{
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 45px;
-        height: 45px;
-        object-fit: cover;
-    }
-    .basicimage{
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 45px;
-        height: 45px;
-        object-fit: cover;
-    }
-    .plusimage{
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 45px;
-        height: 45px;
-        object-fit: cover;
+    ul {
+        flex: 1;
+        margin: 0 0 24px;
+        padding-left: 20px;
+        line-height: 1.8;
     }
 </style>

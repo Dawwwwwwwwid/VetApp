@@ -1,179 +1,150 @@
 ---
----
-<layout>
-    <div class="findSpecialistsPage">
-        <div class="SpecialistFinderBox">
-            <div class="SearchBar">
-                <input type="text" placeholder="Search..." />
-                <button>Filter </button>
-            </div>
-            
-            <div class="SpecialistBox">
-                <div class="SpecialistVisual">
-                    <div class="profileImagePlaceholder" role="img" aria-label="Profile image placeholder"></div>
-                    <p class="rating" role="img" aria-label="Rating: 4 out of 5">
-                        <span></span><span></span><span></span><span></span><span></span>
-                    </p>
-                </div>
-                <div class="SpecialistInfo">
-                    <div class="SpecialistDetails">
-                        <h3>Dr. Smith</h3>
-                        <p>Occupation: Small Animal Veterinarian</p>
-                        <p>Location: City, State</p>
-                    </div>
-                    <button>View Profile</button>
-                </div>
-            </div>
+import Layout from '../layouts/Layout.astro';
+import NavBar from '../components/NavBar.astro';
 
-            <div class="SpecialistBox">
-                <div class="SpecialistVisual">
-                    <div class="profileImagePlaceholder" role="img" aria-label="Profile image placeholder"></div>
-                    <p class="rating" role="img" aria-label="Rating: 4 out of 5">
-                        <span></span><span></span><span></span><span></span><span></span>
-                    </p>
-                </div>
-                <div class="SpecialistInfo">
-                    <div class="SpecialistDetails">
-                        <h3>Chas Johnson</h3>
-                        <p>Occupation: Exotic Pet Specialist</p>
-                        <p>Location: location sould go here</p>
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const vetProfileUrl = `${base}/VetProfile`;
+const mapUrl = `${base}/map`;
+
+const specialists = [
+    { name: 'Dr. Smith', initials: 'DS', occupation: 'Small Animal Veterinarian', location: 'City, Region', rating: 4 },
+    { name: 'Chas Johnson', initials: 'CJ', occupation: 'Exotic Pet Specialist', location: 'City, Region', rating: 4 },
+];
+---
+
+<Layout>
+    <NavBar />
+    <main class="page">
+        <h1 class="page-title">Find a specialist</h1>
+        <p class="page-intro">Search vets and animal experts by name, specialty or animal.</p>
+
+        <a class="card feature map-link" href={mapUrl}>
+            <span class="map-icon" aria-hidden="true">🗺️</span>
+            <span class="map-text">
+                <strong>Need a practice near you?</strong>
+                <span>Find local vets and emergency practices on the map.</span>
+            </span>
+            <span class="button accent">Open map</span>
+        </a>
+
+        <form class="card search" role="search" onsubmit="return false">
+            <input class="input" type="search" placeholder="Search..." aria-label="Search specialists" />
+            <button class="button primary" type="button">Filter</button>
+        </form>
+
+        <ul class="results">
+            {specialists.map((s) => (
+                <li class="card specialist">
+                    <div class="avatar" aria-hidden="true">{s.initials}</div>
+                    <div class="details">
+                        <h2>{s.name}</h2>
+                        <p>{s.occupation}</p>
+                        <p class="muted">📍 {s.location}</p>
+                        <p class="rating" role="img" aria-label={`Rating: ${s.rating} out of 5`}>
+                            {[1, 2, 3, 4, 5].map((n) => <span class:list={{ filled: n <= s.rating }}></span>)}
+                        </p>
                     </div>
-                    <button>View Profile</button>
-                </div>
-            </div>
-        </div>
-    </div>
-</layout>
+                    <a class="button secondary" href={vetProfileUrl}>View profile</a>
+                </li>
+            ))}
+        </ul>
+    </main>
+</Layout>
 
 <style>
-
-    .findSpecialistsPage {
+    .map-link {
         display: flex;
-        justify-content: center;
-        align-items: center;
-        min-height: 100vh;
-        box-sizing: border-box;
-        background: linear-gradient(135deg, #FF6B35 40%, #F7C59F 60%, #EFEFD0 100%);
-    	padding: 3rem 2rem;
-    	color: #FFFFFF;
-    }
-
-    .SpecialistFinderBox {
-        display: flex;
-        flex-direction: column;
         align-items: center;
         gap: 16px;
-        width: min(640px, 100%);
-    }
-
-    .SearchBar {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 10px;
-        width: 100%;
         margin-bottom: 20px;
+        padding: 16px 20px;
+        text-decoration: none;
+        transition: all 0.3s ease;
     }
-
-    .SearchBar input {
-        box-sizing: border-box;
-        padding: 10px;
-        background-color: #FFFFFF;
-        border: none;
-        border-radius: 10px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    .map-link:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-hover);
     }
-
-    .SpecialistBox {
+    .map-link:hover .button {
+        transform: none;
+        box-shadow: none;
+    }
+    .map-icon {
+        font-size: 28px;
+    }
+    .map-text {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 2px;
+    }
+    .map-text span {
+        color: var(--peach);
+        font-size: 14px;
+    }
+    .search {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 20px;
+        padding: 16px;
+    }
+    .results {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .specialist {
         display: flex;
         align-items: center;
         gap: 20px;
-        background-color: #ffffff;
-        padding: 20px;
-        border-radius: 10px;
-        width: 100%;
-        box-sizing: border-box;
     }
-
-    .SpecialistVisual {
+    .avatar {
         display: flex;
-        flex-direction: column;
+        flex: 0 0 72px;
         align-items: center;
-        flex: 0 0 100px;
-        gap: 8px;
-    }
-
-    .profileImagePlaceholder {
-        width: 100px;
-        height: 100px;
-        background-color: #BDBDBD;
+        justify-content: center;
+        height: 72px;
         border-radius: 50%;
+        background-color: var(--azure);
+        color: var(--white);
+        font-size: 24px;
+        font-weight: 700;
     }
-
+    .details {
+        flex: 1;
+        min-width: 0;
+    }
+    h2 {
+        margin: 0 0 4px;
+        font-size: 20px;
+    }
+    .details p {
+        margin: 0 0 4px;
+    }
     .rating {
         display: flex;
         gap: 4px;
-        margin: 0;
+        margin-top: 8px !important;
     }
-
     .rating span {
         width: 10px;
         height: 10px;
         border-radius: 50%;
-        background-color: #F5A623;
+        background-color: var(--cream);
     }
-
-    .rating span:last-child {
-        background-color: #D6D6D6;
-    }
-
-    .SpecialistInfo {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        flex: 1;
-        min-width: 0;
-        color: #222222;
-    }
-
-    .SpecialistDetails {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        min-width: 0;
+    .rating span.filled {
+        background-color: var(--orange);
     }
 
     @media (max-width: 560px) {
-        .SpecialistBox {
-            gap: 12px;
-            padding: 14px;
+        .specialist {
+            flex-wrap: wrap;
         }
-
-        .SpecialistVisual {
-            flex-basis: 72px;
+        .specialist .button {
+            width: 100%;
         }
-
-        .profileImagePlaceholder {
-            width: 72px;
-            height: 72px;
-        }
-
-        .SpecialistInfo {
-            align-items: flex-start;
-            flex-direction: column;
-            gap: 8px;
-        }
-    }
-
-    Button {
-        background-color: #0066A8;
-        color: #FFFFFF;
-        border: none;
-        padding: 10px 20px;
-        border-radius: 50px;
-        cursor: pointer;
-        
     }
 </style>
-

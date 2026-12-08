@@ -8,7 +8,8 @@ import NavBar from '../components/NavBar.astro';
 	<main class="map-page">
 		<aside class="sidebar">
 			<header class="sidebar-head">
-				<h1>Find a vet</h1>
+				<a class="back-link" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/FindSpecialists`}>&lt; Back to specialists</a>
+				<h1>Practices near you</h1>
 				<p>Search a town, address or postcode to see practices near you.</p>
 				<form id="search-form" role="search">
 					<input id="search-input" type="search" placeholder="City, address or postcode" aria-label="Location" />
@@ -183,7 +184,7 @@ import NavBar from '../components/NavBar.astro';
 	.sidebar {
 		width: 360px;
 		overflow-y: auto;
-		background: #FAFAF2;
+		background: var(--cream);
 		display: flex;
 		flex-direction: column;
 		box-shadow: 2px 0 10px rgba(0, 0, 0, 0.08);
@@ -191,8 +192,19 @@ import NavBar from '../components/NavBar.astro';
 	}
 	.sidebar-head {
 		padding: 1.5rem 1.25rem 1.25rem;
-		background: linear-gradient(135deg, #FF6B35 40%, #F7C59F 100%);
+		background: var(--azure);
 		color: #FFFFFF;
+	}
+	.back-link {
+		display: inline-block;
+		margin-bottom: 0.75rem;
+		color: var(--peach);
+		font-size: 0.9rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.back-link:hover {
+		text-decoration: underline;
 	}
 	.sidebar-head h1 {
 		margin: 0;
@@ -205,7 +217,7 @@ import NavBar from '../components/NavBar.astro';
 	#search-form {
 		display: flex;
 		background: #FFFFFF;
-		border-radius: 32px;
+		border-radius: var(--radius-control);
 		padding: 4px;
 		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 	}
@@ -222,17 +234,17 @@ import NavBar from '../components/NavBar.astro';
 	.sidebar button {
 		font: inherit;
 		border: none;
-		border-radius: 32px;
+		border-radius: var(--radius-control);
 		cursor: pointer;
 		transition: all 0.2s ease;
 	}
 	.sidebar .primary {
 		padding: 0.5rem 1.25rem;
-		background: #333745;
+		background: var(--orange);
 		color: #FFFFFF;
 	}
 	.sidebar .primary:hover {
-		background: #20222b;
+		background: #E85A27;
 	}
 	.actions {
 		display: flex;
@@ -273,7 +285,7 @@ import NavBar from '../components/NavBar.astro';
 		padding: 0.85rem 1rem;
 		background: #FFFFFF;
 		border: 1px solid #F7C59F;
-		border-left: 4px solid #F7C59F;
+		border-left: 4px solid var(--peach);
 		border-radius: 12px;
 		cursor: pointer;
 		display: flex;
@@ -283,13 +295,16 @@ import NavBar from '../components/NavBar.astro';
 	}
 	#results :global(li:hover),
 	#results :global(li:focus-visible) {
-		border-left-color: #FF6B35;
+		border-left-color: var(--azure);
 		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 		outline: none;
 	}
 	#results :global(li.active) {
-		border-color: #FF6B35;
-		background: #FFF4EE;
+		border-color: var(--azure);
+		background: #EAF2F9;
+	}
+	#results :global(strong) {
+		color: var(--azure);
 	}
 	#results :global(.address) {
 		font-size: 0.85rem;
@@ -303,7 +318,7 @@ import NavBar from '../components/NavBar.astro';
 		font-size: 0.85rem;
 	}
 	#results :global(.links a) {
-		color: #FF6B35;
+		color: var(--baltic);
 		text-decoration: none;
 		font-weight: 600;
 	}
@@ -318,7 +333,7 @@ import NavBar from '../components/NavBar.astro';
 		font-family: 'Quicksand', sans-serif;
 	}
 	:global(.leaflet-popup-content a) {
-		color: #FF6B35;
+		color: var(--baltic);
 	}
 	@media (max-width: 700px) {
 		.map-page { flex-direction: column; }

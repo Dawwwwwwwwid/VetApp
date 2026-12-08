@@ -1,136 +1,234 @@
 ---
-const registerPageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/Register`;
-const homePageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+import Layout from '../layouts/Layout.astro';
+import { db, User, eq } from 'astro:db';
+import { createSession, verifyPassword } from '../lib/auth';
+import { safeNextUrl } from '../lib/redirect';
 
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const homeUrl = `${base}/`;
+const next = Astro.url.searchParams.get('next');
+const registerUrl = next ? `${base}/Register?next=${encodeURIComponent(next)}` : `${base}/Register`;
+
+// Already logged in: no need to see the form.
+if (Astro.locals.user) {
+    return Astro.redirect(safeNextUrl(next, homeUrl));
+}
+
+let error = '';
+let email = '';
+
+if (Astro.request.method === 'POST') {
+    const form = await Astro.request.formData();
+    email = String(form.get('email') ?? '').trim().toLowerCase();
+    const password = String(form.get('password') ?? '');
+
+    const [user] = await db.select().from(User).where(eq(User.email, email));
+
+    // Same message whether the email or the password is wrong, so the form
+    // doesn't reveal which emails have accounts.
+    if (user && (await verifyPassword(password, user.passwordHash))) {
+        await createSession(user.id, Astro.cookies);
+        return Astro.redirect(safeNextUrl(next, homeUrl));
+    }
+    error = 'Incorrect email or password.';
+}
 ---
 
-<layout>
-    <div class="loginpage">
-        <div class="credential-fields">
-            <div class="account-fields">
-                <div class="username-field">
-                    <label for="username">Username</label>
-                    <input class="username-input" id="username" name="username" type="text" />
+<Layout>
+    <div class="login-page">
+        <div class="login-card">
+            <aside class="welcome-panel">
+                <svg class="waves" viewBox="0 0 400 600" preserveAspectRatio="none" aria-hidden="true">
+                    <path fill="#FF6B35" d="M0 0H210C250 60 320 80 400 85V0Z" />
+                    <path fill="#FF6B35" d="M0 210C130 270 180 440 400 480V555C220 560 90 470 0 360Z" />
+                    <path fill="#FF6B35" d="M0 430C60 480 100 550 150 600H0Z" />
+                </svg>
+                <a class="home-link" href={homeUrl}>&lt; Home Page</a>
+                <div class="welcome-content">
+                    <h1>Welcome Back</h1>
+                    <p>Don't have an account?</p>
+                    <a class="signup-button" href={registerUrl}>Sign up</a>
                 </div>
-                <div class="password-field">
-                    <label for="password">Password</label>
-                    <input class="password-input" id="password" name="password" type="text" />
+            </aside>
+
+            <form class="login-form" method="POST">
+                <h2>Log in</h2>
+                {error && <p class="form-error" role="alert">{error}</p>}
+                <div class="fields">
+                    <div class="field">
+                        <label for="email">Email</label>
+                        <input id="email" name="email" type="email" autocomplete="email" value={email} required />
+                    </div>
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <input id="password" name="password" type="password" autocomplete="current-password" required />
+                    </div>
                 </div>
-            </div>
-            <a class="loginbutton" href={homePageUrl}>LOGIN</a>
-            <a class="register-link" href={registerPageUrl}>Don't have an account? Register!</a>
+                <button class="login-button" type="submit">Log in</button>
+            </form>
         </div>
     </div>
-</layout>
-
-<script>
-    const loginLink = document.querySelector<HTMLAnchorElement>(".loginbutton");
-
-    if (!loginLink) {
-        throw new Error("Login link was not found.");
-    }
-
-    loginLink.addEventListener("click", () => {
-        sessionStorage.setItem("vetapp-logged-in", "true");
-    });
-</script>
+</Layout>
 
 <style>
-    .loginpage {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 75%;
-        height: 75vh;
-        box-sizing: border-box;
-        background-color: white;
-        border-radius: 16px;
-        transform: translate(-50%, -50%);
-        
+    :global(body) {
+        margin: 0;
+        background-color: #1A659E;
     }
-    .credential-fields {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 20px;
-        width: calc(100% - 48px);
-        max-width: 500px;
-        transform: translate(-50%, -50%);
-    }
-    .account-fields {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-        width: 100%;
-        box-sizing: border-box;
-        padding: 24px;
-        background-color: #f5f6f8;
-        border: 1px solid #d5d7dd;
-        border-radius: 12px;
-    }
-    .username-field,
-    .password-field {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-    }
-    .username-input,
-    .password-input {
-        height: 30px;
-        width: 100%;
-        max-width: 300px;
-        box-sizing: border-box;
-        border: 1px solid black;
-    }
-    .username-field label,
-    .password-field label {
-        color: #333745;
-    }
-    .loginbutton{
+    .login-page {
+        --tangerine: #FF6B35;
+        --peach-glow: #F7C59F;
+        --cream: #EFEFD0;
+        --azure: #004E89;
+        --baltic: #1A659E;
+
         display: flex;
         align-items: center;
         justify-content: center;
-        min-width: 140px;
+        min-height: 100vh;
         box-sizing: border-box;
-        background-color: #FF6B35;
-        border: 1px solid white;
-        border-radius: 16px;
-        padding: 14px 24px;
+        padding: 32px 16px;
+    }
+    .login-card {
+        display: grid;
+        grid-template-columns: 2fr 3fr;
+        width: 100%;
+        max-width: 980px;
+        min-height: 580px;
+        background-color: white;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Left panel */
+    .welcome-panel {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        padding: 20px;
+        overflow: hidden;
+        background-color: var(--azure);
+        color: white;
+    }
+    .waves {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+    .home-link,
+    .welcome-content {
+        position: relative;
+    }
+    .home-link {
+        align-self: flex-start;
+        color: var(--cream);
+        text-decoration: none;
+    }
+    .welcome-content {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 5rem;
+        gap: 16px;
+        text-align: center;
+    }
+    .welcome-content h1 {
+        margin: 0;
+        font-size: 40px;
+    }
+    .welcome-content p {
+        margin: 0;
+        color: var(--cream);
+    }
+    .signup-button {
+        padding: 12px 40px;
+        border: 1px solid var(--peach-glow);
+        border-radius: 999px;
         color: white;
         text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    .signup-button:hover {
+        background-color: var(--peach-glow);
+        color: var(--azure);
+    }
+
+    /* Right panel */
+    .login-form {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 20px;
+        min-width: 0;
+        padding: 48px;
+    }
+    .login-form h2 {
+        margin: 0;
+        color: var(--azure);
+        text-align: center;
+    }
+    .fields {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .field label {
+        color: var(--azure);
+        font-size: 14px;
+        font-weight: 600;
+    }
+    .field input {
+        width: 100%;
+        height: 42px;
+        box-sizing: border-box;
+        padding: 0 12px;
+        border: 1px solid var(--baltic);
+        border-radius: 6px;
+        background-color: white;
+        font: inherit;
+    }
+    .field input:focus {
+        outline: 3px solid var(--peach-glow);
+        border-color: var(--azure);
+    }
+    .login-button {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 6px;
+        background-color: var(--tangerine);
+        color: white;
+        font-family: inherit;
+        font-size: 20px;
+        font-weight: 700;
         cursor: pointer;
         transition: all 0.3s ease;
     }
-    .loginbutton:hover{
+    .login-button:hover {
         transform: translateY(-3px);
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
     }
-    .register-link {
-        color: #4da3ff;
-        font-size: 12px;
-    }
-    @media (max-width: 760px) {
-        .loginpage {
-            height: auto;
-            min-height: 75vh;
-        }
-        .credential-fields {
-            position: static;
-            width: calc(100% - 48px);
-            margin: 0 auto;
-            padding: 24px 0;
-            transform: none;
-        }
-        .account-fields {
-            padding: 20px;
-        }
-    }
-    :global(body){
+    .form-error {
         margin: 0;
-        background-color: #333745;
+        color: #C62828;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    @media (max-width: 760px) {
+        .login-card {
+            grid-template-columns: 1fr;
+        }
+        .welcome-content {
+            padding: 24px 0;
+        }
+        .login-form {
+            padding: 32px 20px;
+        }
     }
 </style>

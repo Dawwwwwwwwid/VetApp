@@ -2,107 +2,62 @@
 import NavBar from '../components/NavBar.astro';
 import Layout from '../layouts/Layout.astro';
 
-const groups = [
-  { title: 'Email', text: 'petnest.contact@gmail.com' },
-  { title: 'Phone', text: '+44 (0)1482 496 0831' },
-  { title: 'Post', text: 'Cottingham Road, Kingston upon Hull, HU6 7RX, United Kingdom' },
-]
+const contacts = [
+  { icon: '✉️', title: 'Email', text: 'petnest.contact@gmail.com', href: 'mailto:petnest.contact@gmail.com' },
+  { icon: '📞', title: 'Phone', text: '+44 (0)1482 496 0831', href: 'tel:+4414824960831' },
+  { icon: '📮', title: 'Post', text: 'Cottingham Road, Kingston upon Hull, HU6 7RX, United Kingdom' },
+];
 ---
 
 <Layout>
     <NavBar />
-    <main class="talk-to-us">
-        <div class="hero">
-        <div class="container">
-            <div class="titlebox">
-                <h1 class="title">Talk to us</h1>
-            </div>
-            <div class="prompt-group">
-                <h2 class="prompt">Contact details below</h2>
-            </div>
-        </div>
-    </div>
-    <section class="section">
-        <div class="cards">
-            {groups.map((g) => (
-                <div class="card">
-                <h3>{g.title}</h3>
-                <p>{g.text}</p>
-                </div>
+    <main class="page">
+        <h1 class="page-title">Talk to us</h1>
+        <p class="page-intro">Questions about your account or PetNest? Get in touch any of these ways.</p>
+
+        <div class="contacts">
+            {contacts.map((c) => (
+                <section class="card">
+                    <span class="icon" aria-hidden="true">{c.icon}</span>
+                    <h2>{c.title}</h2>
+                    {c.href ? <a class="contact-link" href={c.href}>{c.text}</a> : <p>{c.text}</p>}
+                </section>
             ))}
         </div>
-    </section>
+
+        <section class="card feature emergency">
+            <p class="eyebrow">Emergency?</p>
+            <h2>Contact your nearest emergency vet straight away</h2>
+            <p>We can't respond to emergencies through these contact details.</p>
+        </section>
     </main>
 </Layout>
 
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
-
-    :global(html),
-    :global(body),
-    :global(.talk-to-us),
-    :global(.talk-to-us *) {
-        font-family: 'Quicksand', sans-serif;
+    .contacts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 20px;
     }
-
-    .hero{
-    padding: 4rem 4rem 4rem;
-    background: linear-gradient(135deg, #FF6B35 40%, #F7C59F 60%, #EFEFD0 90%
-     100%);
-    position: relative;
-    overflow: hidden;
-    min-height: 30vh;
-    display: flex;
-    align-items: center;
-    font-family: 'Quicksand', sans-serif;
-    color: #FFFF;
-    justify-content: center;
-    text-align: left;
+    .icon {
+        font-size: 28px;
     }
-    .container {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 2rem;
-    flex-wrap: wrap; /* Stacks on small screens */
+    h2 {
+        margin: 12px 0 8px;
+        font-size: 20px;
     }
-    .titlebox {
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    border-radius: 16px;
-    padding: 2rem 2.5rem;
-    max-width: 32rem;
+    p {
+        margin: 0;
     }
-    .title {
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    margin: 0;
+    .contact-link {
+        color: var(--baltic);
+        font-weight: 700;
+        word-break: break-word;
     }
-    .prompt-group {
-    display: flex;
-    gap: 2rem;
-    flex-wrap: wrap;
-    justify-content: flex-end;
+    .emergency {
+        margin-top: 20px;
     }
-    .prompt {
-    display: inline-block;
-    background-color: #333745;
-    border: none;
-    color: #FFFFFF;
-    padding: 0.75rem 2rem;
-    border-radius: 32px;
-    position: relative;
-    z-index: 1;
-    font-size: 1rem;
+    .emergency h2 {
+        margin: 8px 0;
     }
-    .section { padding: 4rem 2rem; color: #333745; text-align: center; }
-    h2 { font-size: 2rem; margin: 0 0 0.5rem; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; max-width: 1100px; margin: 0 auto; }
-    .card { background: #FFFFFF; border: 1px solid #F7C59F; border-radius: 16px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-    h3 { margin: 0.75rem 0 0.5rem; font-size: 1.15rem; }
-    p { margin: 0; }
 </style>

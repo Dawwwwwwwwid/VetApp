@@ -1,0 +1,190 @@
+/* ===== PetNest shared theme: loaded on every page through Layout.astro =====
+   Based on the Profile page: cream background, white cards with a peach border,
+   blue headings and buttons, orange for the main call to action. */
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+:root {
+  /* Brand colours */
+  --orange: #FF6B35;
+  --peach: #F7C59F;
+  --cream: #EFEFD0;
+  --azure: #004E89;
+  --baltic: #1A659E;
+  --tint: #FFF4EE;
+  --dark: #333745;
+  --dark-hover: #20222b;
+  --white: #FFFFFF;
+  --muted: #666666;
+  --error: #C62828;
+
+  /* Shapes */
+  --radius-card: 16px;
+  --radius-item: 12px;
+  --radius-control: 10px;
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.05);
+  --shadow-hover: 0 4px 15px rgba(0, 0, 0, 0.2);
+
+  /* Height of the fixed navbar, so page content starts below it. */
+  --nav-height: 50px;
+}
+
+body {
+  margin: 0;
+  background-color: var(--cream);
+  font-family: 'Quicksand', sans-serif;
+  color: var(--dark);
+}
+
+/* Form controls don't inherit the page font by default. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 1px;
+}
+
+/* ===== Page layout ===== */
+
+/* Main content column: use on the <main> of each page. */
+.page {
+  box-sizing: border-box;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: calc(var(--nav-height) + 32px) 24px 48px;
+}
+
+.page h1,
+.page h2,
+.page h3 {
+  color: var(--azure);
+}
+
+.page-title {
+  margin: 0 0 8px;
+  font-size: 32px;
+}
+
+.page-intro {
+  margin: 0 0 24px;
+  color: var(--muted);
+}
+
+/* ===== Cards ===== */
+
+.card {
+  box-sizing: border-box;
+  padding: 24px;
+  background-color: var(--white);
+  border: 1px solid var(--peach);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.card > h2:first-child,
+.card > h3:first-child {
+  margin-top: 0;
+}
+
+/* Solid blue card for highlights, like the plan card on the Profile page. */
+.card.feature {
+  background-color: var(--azure);
+  border-color: var(--azure);
+  color: var(--white);
+}
+
+.card.feature h1,
+.card.feature h2,
+.card.feature h3 {
+  color: var(--white);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--peach);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ===== Buttons ===== */
+
+.button {
+  display: inline-block;
+  box-sizing: border-box;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.button:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-hover);
+}
+
+.button.primary {
+  background-color: var(--azure);
+  color: var(--white);
+}
+
+.button.secondary {
+  border-color: var(--baltic);
+  background-color: var(--white);
+  color: var(--baltic);
+}
+
+.button.accent {
+  background-color: var(--orange);
+  color: var(--white);
+}
+
+.textbutton {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--baltic);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ===== Form fields ===== */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--peach);
+  border-radius: var(--radius-control);
+  background-color: var(--white);
+  color: var(--dark);
+  font-size: 15px;
+}
+
+.muted {
+  color: var(--muted);
+}

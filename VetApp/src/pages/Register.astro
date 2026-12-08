@@ -1,222 +1,293 @@
 ---
-const subscriptionsPageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/Subscriptions`;
+import Layout from '../layouts/Layout.astro';
+import { db, User, Owner, eq } from 'astro:db';
+import { createSession, hashPassword } from '../lib/auth';
+import { safeNextUrl } from '../lib/redirect';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const subscriptionsPageUrl = `${base}/Subscriptions`;
+const next = Astro.url.searchParams.get('next');
+const homeUrl = `${base}/`;
+const loginUrl = next ? `${base}/Login?next=${encodeURIComponent(next)}` : `${base}/Login`;
+
+if (Astro.locals.user) {
+    return Astro.redirect(safeNextUrl(next, `${base}/`));
+}
+
+const MIN_PASSWORD_LENGTH = 8;
+let error = '';
+const values = { name: '', address: '', email: '' };
+
+if (Astro.request.method === 'POST') {
+    const form = await Astro.request.formData();
+    values.name = String(form.get('name') ?? '').trim();
+    values.address = String(form.get('address') ?? '').trim();
+    values.email = String(form.get('email') ?? '').trim().toLowerCase();
+    const password = String(form.get('password') ?? '');
+    const password2 = String(form.get('password2') ?? '');
+
+    if (!values.name) {
+        error = 'Please enter your name.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email) || values.email.length > 254) {
+        error = 'Please enter a valid email address.';
+    } else if (password.length < MIN_PASSWORD_LENGTH) {
+        error = `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
+    } else if (password !== password2) {
+        error = 'Passwords do not match.';
+    } else {
+        const [emailTaken] = await db.select({ id: User.id }).from(User).where(eq(User.email, values.email));
+        if (emailTaken) {
+            error = 'An account with that email already exists. Try logging in instead.';
+        } else {
+            const [user] = await db
+                .insert(User)
+                .values({ email: values.email, passwordHash: await hashPassword(password) })
+                .returning({ id: User.id });
+            await db.insert(Owner).values({
+                userId: user.id,
+                name: values.name,
+                address: values.address || null,
+            });
+            await createSession(user.id, Astro.cookies);
+            return Astro.redirect(safeNextUrl(next, subscriptionsPageUrl));
+        }
+    }
+}
 ---
 
-<layout>
-    <div class="loginpage">
-        <div class="credential-fields">
-            <div class="field-columns">
-                <div class="account-fields">
-                    <div class="username-field">
-                        <label for="username">Username</label>
-                        <input class="username-input" id="username" name="username" type="text" />
-                    </div>
-                    <div class="password-field">
-                        <label for="password">Password</label>
-                        <input class="password-input" id="password" name="password" type="password" />
-                    </div>
-                    <div class="password2-field">
-                        <label for="password2">Confirm Password</label>
-                        <input class="password-input2" id="password2" name="password2" type="password" />
-                    </div>
+<Layout>
+    <div class="register-page">
+        <div class="register-card">
+            <aside class="welcome-panel">
+                <svg class="waves" viewBox="0 0 400 600" preserveAspectRatio="none" aria-hidden="true">
+                    <path fill="#FF6B35" d="M0 0H210C250 60 320 80 400 85V0Z" />
+                    <path fill="#FF6B35" d="M0 210C130 270 180 440 400 480V555C220 560 90 470 0 360Z" />
+                    <path fill="#FF6B35" d="M0 430C60 480 100 550 150 600H0Z" />
+                </svg>
+                <a class="home-link" href={homeUrl}>&lt; Home Page</a>
+                <div class="welcome-content">
+                    <h1>Get Started</h1>
+                    <p>Already have an account?</p>
+                    <a class="login-button" href={loginUrl}>Log in</a>
                 </div>
-                <div class="profile-fields">
-                    <div class="name-field">
+            </aside>
+
+            <form class="register-form" method="POST">
+                <h2>Create account</h2>
+                {error && <p class="form-error" role="alert">{error}</p>}
+                <div class="fields">
+                    <div class="field full">
                         <label for="name">Name</label>
-                        <input class="name-input" id="name" name="name" type="text" />
+                        <input id="name" name="name" type="text" autocomplete="name" value={values.name} required />
                     </div>
-                    <div class="address-field">
-                        <label for="address">Address</label>
-                        <input class="address-input" id="address" name="address" type="text" />
+                    <div class="field full">
+                        <label for="email">Email</label>
+                        <input id="email" name="email" type="email" autocomplete="email" value={values.email} required />
                     </div>
-                    <div class="petcount-field">
-                        <label for="petcount">Pet Count</label>
-                        <input class="petcount-input" id="petcount" name="petcount" type="text" />
+                    <div class="field full">
+                        <label for="address">City or Region</label>
+                        <input id="address" name="address" type="text" autocomplete="street-address" value={values.address} />
+                    </div>
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <input id="password" name="password" type="password" autocomplete="new-password" minlength={MIN_PASSWORD_LENGTH} required />
+                    </div>
+                    <div class="field">
+                        <label for="password2">Confirm Password</label>
+                        <input id="password2" name="password2" type="password" autocomplete="new-password" required />
                     </div>
                 </div>
-            </div>
+                <button class="register-button" type="submit">Sign up</button>
+            </form>
         </div>
-        <button
-            class="registerbutton"
-            type="button"
-            data-subscriptions-url={subscriptionsPageUrl}
-            disabled 
-        >REGISTER</button>
     </div>
-</layout>
+</Layout>
 
 <script>
+    // Quick check in the browser; the server checks again on submit.
     const passwordInput = document.querySelector<HTMLInputElement>("#password");
     const confirmPasswordInput = document.querySelector<HTMLInputElement>("#password2");
-    const registerButton = document.querySelector<HTMLButtonElement>(".registerbutton");
-    const nameInput = document.querySelector<HTMLInputElement>("#name");
-    const addressInput = document.querySelector<HTMLInputElement>("#address");
-    const petcountInput = document.querySelector<HTMLInputElement>("#petcount");
 
-    if (
-        !passwordInput ||
-        !confirmPasswordInput ||
-        !registerButton ||
-        !nameInput ||
-        !addressInput ||
-        !petcountInput
-    ) {
-        throw new Error("A registration field or button was not found.");
+    if (!passwordInput || !confirmPasswordInput) {
+        throw new Error("A password field was not found.");
     }
 
-    const updateRegisterButton = () => {
-        registerButton.disabled = passwordInput.value !== confirmPasswordInput.value;
+    const checkMatch = () => {
+        confirmPasswordInput.setCustomValidity(
+            passwordInput.value === confirmPasswordInput.value ? "" : "Passwords do not match."
+        );
     };
 
-    passwordInput.addEventListener("input", updateRegisterButton);
-    confirmPasswordInput.addEventListener("input", updateRegisterButton);
-    updateRegisterButton();
-    registerButton.addEventListener("click", () => {
-        const subscriptionsUrl = registerButton.dataset.subscriptionsUrl;
-
-        if (!subscriptionsUrl) {
-            throw new Error("Subscriptions page URL was not provided.");
-        }
-
-        sessionStorage.setItem("profile-name", nameInput.value);
-        sessionStorage.setItem("profile-address", addressInput.value);
-        sessionStorage.setItem("profile-petCount", petcountInput.value);
-        sessionStorage.setItem("vetapp-logged-in", "true");
-        window.location.href = subscriptionsUrl;
-    });
+    passwordInput.addEventListener("input", checkMatch);
+    confirmPasswordInput.addEventListener("input", checkMatch);
 </script>
 
 <style>
-    .loginpage 
-    {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 75%;
-        height: 75vh;
-        box-sizing: border-box;
-        background-color: white;
-        border-radius: 16px;
-        transform: translate(-50%, -50%);
-        
+    :global(body) {
+        margin: 0;
+        background-color: #1A659E;
     }
-    .credential-fields {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 20px;
-        width: calc(100% - 48px);
-        max-width: 760px;
-        transform: translate(-50%, -50%);
-    }
-    .field-columns {
-        display: flex;
-        width: 100%;
-        gap: 24px;
-        transform: translateY(-16px);
-    }
-    .account-fields,
-    .profile-fields {
-        display: flex;
-        flex: 1;
-        flex-direction: column;
-        gap: 16px;
-        min-width: 0;
-        padding: 24px;
-        box-sizing: border-box;
-        background-color: #f5f6f8;
-        border: 1px solid #d5d7dd;
-        border-radius: 12px;
-    }
-    .username-field,
-    .password-field,
-    .password2-field,
-    .name-field,
-    .address-field,
-    .petcount-field {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-    }
-    .username-field label,
-    .password-field label,
-    .password2-field label,
-    .name-field label,
-    .address-field label,
-    .petcount-field label {
-        color: #333745;
-    }
-    .username-input,
-    .password-input,
-    .password-input2,
-    .name-input,
-    .address-input,
-    .petcount-input {
-        height: 30px;
-        width: 100%;
-        max-width: 300px;
-        box-sizing: border-box;
-        border: 1px solid black;
-    }
-    .registerbutton{
-        position: absolute;
-        top: 90%;
-        left: 50%;
-        width: 30%;
-        height: 15%;
-        box-sizing: border-box;
-        transform: translate(-50%, -50%);
+    .register-page {
+        --tangerine: #FF6B35;
+        --peach-glow: #F7C59F;
+        --cream: #EFEFD0;
+        --azure: #004E89;
+        --baltic: #1A659E;
+
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 20px;
-        background-color: #FF6B35;
-        border: 1px solid white;
-        border-radius: 16px;
-        padding: 10px 24px;
+        min-height: 100vh;
+        box-sizing: border-box;
+        padding: 32px 16px;
+    }
+    .register-card {
+        display: grid;
+        grid-template-columns: 2fr 3fr;
+        width: 100%;
+        max-width: 980px;
+        min-height: 580px;
+        background-color: white;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Left panel */
+    .welcome-panel {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        padding: 20px;
+        overflow: hidden;
+        background-color: var(--azure);
+        color: white;
+    }
+    .waves {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+    .home-link,
+    .welcome-content {
+        position: relative;
+    }
+    .home-link {
+        align-self: flex-start;
+        color: var(--cream);
+        text-decoration: none;
+    }
+    .welcome-content {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 5rem;
+        justify-content: top;
+        gap: 16px;
+        text-align: center;
+    }
+    .welcome-content h1 {
+        margin: 0;
+        font-size: 40px;
+    }
+    .welcome-content p {
+        margin: 0;
+        color: var(--cream);
+    }
+    .login-button {
+        padding: 12px 40px;
+        border: 1px solid var(--peach-glow);
+        border-radius: 999px;
         color: white;
         text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    .login-button:hover {
+        background-color: var(--peach-glow);
+        color: var(--azure);
+    }
+
+    /* Right panel */
+    .register-form {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 20px;
+        min-width: 0;
+        padding: 48px;
+    }
+    .register-form h2 {
+        margin: 0;
+        color: var(--azure);
+        text-align: center;
+    }
+    .fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .field.full {
+        grid-column: 1 / -1;
+    }
+    .field label {
+        color: var(--azure);
+        font-size: 14px;
+        font-weight: 600;
+    }
+    .field input {
+        width: 100%;
+        height: 42px;
+        box-sizing: border-box;
+        padding: 0 12px;
+        border: 1px solid var(--baltic);
+        border-radius: 6px;
+        background-color: white;
+        font: inherit;
+    }
+    .field input:focus {
+        outline: 3px solid var(--peach-glow);
+        border-color: var(--azure);
+    }
+    .register-button {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 6px;
+        background-color: var(--tangerine);
+        color: white;
+        font-family: inherit;
+        font-size: 20px;
+        font-weight: 700;
         cursor: pointer;
         transition: all 0.3s ease;
     }
-    .registerbutton:hover{
-        transform: translate(-50%, -50%) translateY(-3px);
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    .register-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
     }
-    @media (max-width: 760px) {
-        .loginpage {
-            height: auto;
-            min-height: 75vh;
-        }
-        .field-columns {
-            flex-direction: column;
-        }
-        .credential-fields {
-            position: static;
-            width: calc(100% - 48px);
-            margin: 0 auto;
-            padding: 24px 0;
-            transform: none;
-        }
-        .account-fields,
-        .profile-fields {
-            padding: 20px;
-        }
-        .username-input,
-        .password-input,
-        .password-input2,
-        .name-input,
-        .address-input,
-        .petcount-input {
-            width: 100%;
-        }
-    }
-    :global(body){
+    .form-error {
         margin: 0;
-        background-color: #333745;
+        color: #C62828;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    @media (max-width: 760px) {
+        .register-card {
+            grid-template-columns: 1fr;
+        }
+        .welcome-content {
+            padding: 24px 0;
+        }
+        .register-form {
+            padding: 32px 20px;
+        }
+        .fields {
+            grid-template-columns: minmax(0, 1fr);
+        }
     }
 </style>

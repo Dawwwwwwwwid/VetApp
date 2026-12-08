@@ -1,33 +1,14 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import NavBar from '../components/NavBar.astro';
+import { vets, getVet, consultationInfo, consultationOrder, vetDisplayName, formatPrice } from '../data/vets';
 
-const vet = {
-  firstName: 'Sarah',
-  lastName: 'Miller',
-  role: 'vet', // 'vet' | 'nurse' | 'expert'
-  specialty: 'General Practice',
-  bio: 'Sarah has worked in small-animal practice for over ten years and enjoys helping owners understand what is normal for their pet, and what needs a closer look.',
-  animalsTreated: 'Dogs, Cats, Rabbits, Guinea pigs',
-  registrationNumber: 'DEMO-0001',
-  imageUrl: '',
-  clinicName: 'PetNest Demo Clinic',
-  clinicAddress: '1 Example Street, Sampletown, AB1 2CD',
-  openingHours: 'Mon–Fri 8:00–18:00, Sat 9:00–13:00',
-  email: 'sarah.miller@example.com',
-  phone: '555-0200',
-  website: '',
-};
-
-const consultations = [
-  { type: 'long', pricePence: 3500, durationMinutes: 20 },
-  { type: 'short', pricePence: 1800, durationMinutes: 10 },
-  { type: 'written', pricePence: 1200, durationMinutes: 0 },
-];
+// ?id=sarah-miller picks a vet; with no id, show the first demo vet.
+const vet = getVet(Astro.url.searchParams.get('id')) ?? vets[0];
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const isVet = vet.role === 'vet';
-const displayName = isVet ? `Dr ${vet.firstName} ${vet.lastName}` : `${vet.firstName} ${vet.lastName}`;
+const displayName = vetDisplayName(vet);
 const roleLabels: Record<string, string> = {
   vet: 'Veterinary surgeon',
   nurse: 'Veterinary nurse',
@@ -37,14 +18,11 @@ const roleLabel = roleLabels[vet.role] ?? 'Animal expert — not a vet';
 const initials = `${vet.firstName[0]}${vet.lastName[0]}`;
 const animals = (vet.animalsTreated ?? '').split(',').map((a) => a.trim()).filter(Boolean);
 
-const consultationInfo: Record<string, { title: string; text: string }> = {
-  long: { title: 'Long consultation', text: 'A full video appointment for problems that need a proper look.' },
-  short: { title: 'Short consultation', text: 'A quick video check for simple questions.' },
-  written: { title: 'Written advice', text: 'Send your question and photos, and get a written reply.' },
-};
-const order = ['long', 'short', 'written'];
-const sortedConsultations = [...consultations].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
-const formatPrice = (pence: number) => `£${(pence / 100).toFixed(2)}`;
+const sortedConsultations = [...vet.consultations].sort(
+  (a, b) => consultationOrder.indexOf(a.type) - consultationOrder.indexOf(b.type),
+);
+const bookingUrl = (type: string) =>
+  `${base}/digitalAppointmentCardCreation?vet=${encodeURIComponent(vet.id)}&type=${encodeURIComponent(type)}`;
 ---
 
 <Layout>
@@ -95,7 +73,7 @@ const formatPrice = (pence: number) => `£${(pence / 100).toFixed(2)}`;
                       <span class="price">{formatPrice(c.pricePence)}</span>
                       {c.durationMinutes > 0 && <span class="duration">{c.durationMinutes} min</span>}
                     </div>
-                    <a class="button" href={`${base}/Login`}>Book</a>
+                    <a class="button" href={bookingUrl(c.type)}>Book</a>
                   </div>
                 ))}
               </div>
@@ -149,19 +127,17 @@ const formatPrice = (pence: number) => `£${(pence / 100).toFixed(2)}`;
 </Layout>
 
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
-
+  
   .profile-page {
-    padding-top: 50px; /* space for fixed navbar */
+    padding-top: var(--nav-height);
     font-family: 'Quicksand', sans-serif;
     color: #333745;
-    background: #FAFAF2;
     min-height: 100vh;
   }
 
   /* ===== Header ===== */
   .profile-header {
-    background: linear-gradient(135deg, #FF6B35 40%, #F7C59F 60%, #EFEFD0 100%);
+    background: var(--azure);
     padding: 3rem 2rem;
     color: #FFFFFF;
   }
@@ -180,7 +156,7 @@ const formatPrice = (pence: number) => `£${(pence / 100).toFixed(2)}`;
     object-fit: cover;
     border: 4px solid #FFFFFF;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
-    background: #333745;
+    background: var(--baltic);
   }
   .avatar-initials {
     display: flex;
@@ -193,14 +169,14 @@ const formatPrice = (pence: number) => `£${(pence / 100).toFixed(2)}`;
   .role-badge {
     display: inline-block;
     padding: 0.25rem 0.85rem;
-    border-radius: 32px;
-    background: #333745;
+    border-radius: var(--radius-control);
+    background: var(--orange);
     font-size: 0.85rem;
     font-weight: 600;
   }
   .role-badge.not-vet {
-    background: #FFFFFF;
-    color: #333745;
+    background: var(--peach);
+    color: var(--azure);
   }
   h1 {
     font-size: clamp(2rem, 5vw, 3rem);
@@ -239,6 +215,10 @@ const formatPrice = (pence: number) => `£${(pence / 100).toFixed(2)}`;
     padding: 1.5rem;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   }
+  .card h2,
+  .consult h3 {
+    color: var(--azure);
+  }
   .card h2 {
     margin: 0 0 0.75rem;
     font-size: 1.25rem;
@@ -266,7 +246,7 @@ const formatPrice = (pence: number) => `£${(pence / 100).toFixed(2)}`;
   }
   .chips li {
     padding: 0.35rem 0.9rem;
-    border-radius: 32px;
+    border-radius: var(--radius-control);
     background: #FFF4EE;
     border: 1px solid #F7C59F;
     font-weight: 600;
@@ -280,12 +260,12 @@ const formatPrice = (pence: number) => `£${(pence / 100).toFixed(2)}`;
     gap: 1rem;
   }
   .consult {
-    border: 1px solid #EFEFD0;
+    border: 1px solid var(--peach);
     border-radius: 12px;
     padding: 1rem;
     display: flex;
     flex-direction: column;
-    background: #FAFAF2;
+    background: var(--white);
   }
   .consult h3 {
     margin: 0 0 0.35rem;
@@ -314,10 +294,10 @@ const formatPrice = (pence: number) => `£${(pence / 100).toFixed(2)}`;
   .button {
     display: inline-block;
     text-align: center;
-    background: #333745;
+    background: var(--azure);
     color: #FFFFFF;
     padding: 0.6rem 1.5rem;
-    border-radius: 32px;
+    border-radius: var(--radius-control);
     text-decoration: none;
     transition: all 0.3s ease;
   }
@@ -352,7 +332,7 @@ const formatPrice = (pence: number) => `£${(pence / 100).toFixed(2)}`;
     gap: 0.5rem;
   }
   .contact a, .text-link {
-    color: #FF6B35;
+    color: var(--baltic);
     text-decoration: none;
     font-weight: 600;
     word-break: break-word;
@@ -364,7 +344,7 @@ const formatPrice = (pence: number) => `£${(pence / 100).toFixed(2)}`;
     margin: 0;
     padding: 1rem;
     border-radius: 12px;
-    background: #333745;
+    background: var(--azure);
     color: #FFFFFF;
     font-size: 0.9rem;
     line-height: 1.5;
