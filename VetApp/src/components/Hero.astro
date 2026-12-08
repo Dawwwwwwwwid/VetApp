@@ -1,11 +1,12 @@
 ---
 // src/components/Hero.astro
+import Logo from './Logo.astro';
 
 const {
   companyName = "PetNest",
-  slogan = "Your slogan goes here"
+  slogan = "All your needs, all your pets, all in one place"
 } = Astro.props;
-const loginPageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/Login`;
+  const loginPageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/Login`;
 const subscriptionsPageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/Subscriptions`;
 const specialistHomeUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/SpecialistHome`;
 const loggedIn = Boolean(Astro.locals.user);
@@ -13,10 +14,13 @@ const loggedIn = Boolean(Astro.locals.user);
 
 <section class="hero">
   <div class="container">
-    <div class="brand-box">
-      <h1 class="company-name">{companyName}</h1>
-      <p class="slogan">{slogan}</p>
-      <slot />
+    <div class="brand">
+      <Logo size={120} class="hero-logo" />
+      <div class="brand-box">
+        <h1 class="company-name">{companyName}</h1>
+        <p class="slogan">{slogan}</p>
+        <slot />
+      </div>
     </div>
     <div class="button-group">
       {loggedIn
@@ -48,6 +52,12 @@ const loggedIn = Boolean(Astro.locals.user);
     width: 100%;
     max-width: 1100px;
     margin: 0 auto;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
   }
 
   .company-name {
@@ -89,6 +99,10 @@ const loggedIn = Boolean(Astro.locals.user);
     }
     .button-group {
       width: 100%;
+    }
+    .brand :global(.hero-logo) {
+      width: 80px;
+      height: 80px;
     }
   }
 </style>

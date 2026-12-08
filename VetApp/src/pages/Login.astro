@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Logo from '../components/Logo.astro';
 import { db, User, eq } from 'astro:db';
 import { createSession, verifyPassword } from '../lib/auth';
 import { safeNextUrl } from '../lib/redirect';
@@ -45,6 +46,7 @@ if (Astro.request.method === 'POST') {
                 </svg>
                 <a class="home-link" href={homeUrl}>&lt; Home Page</a>
                 <div class="welcome-content">
+                    <Logo size={110} />
                     <h1>Welcome Back</h1>
                     <p>Don't have an account?</p>
                     <a class="signup-button" href={registerUrl}>Sign up</a>

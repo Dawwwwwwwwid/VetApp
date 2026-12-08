@@ -6,17 +6,19 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const vetProfileUrl = `${base}/VetProfile`;
 const mapUrl = `${base}/map`;
 
+// Vets are RCVS-registered and may give clinical advice. Experts give husbandry advice only and
+// must never be called vets or specialists (business plan, Laws and Ethics).
 const specialists = [
-    { name: 'Dr. Smith', initials: 'DS', occupation: 'Small Animal Veterinarian', location: 'City, Region', rating: 4 },
-    { name: 'Chas Johnson', initials: 'CJ', occupation: 'Exotic Pet Specialist', location: 'City, Region', rating: 4 },
+    { name: 'Dr. Smith', initials: 'DS', isVet: true, occupation: 'Small animal vet', location: 'City, Region', rating: 4 },
+    { name: 'Chas Johnson', initials: 'CJ', isVet: false, occupation: 'Exotic pet keeper: husbandry and care advice', location: 'City, Region', rating: 4 },
 ];
 ---
 
 <Layout>
     <NavBar />
     <main class="page">
-        <h1 class="page-title">Find a specialist</h1>
-        <p class="page-intro">Search vets and animal experts by name, specialty or animal.</p>
+        <h1 class="page-title">Find a vet or animal expert</h1>
+        <p class="page-intro">Search vets and animal experts by name, animal or area. Only RCVS-registered vets can diagnose, prescribe or give clinical advice.</p>
 
         <a class="card feature map-link" href={mapUrl}>
             <span class="map-icon" aria-hidden="true">🗺️</span>
@@ -28,7 +30,7 @@ const specialists = [
         </a>
 
         <form class="card search" role="search" onsubmit="return false">
-            <input class="input" type="search" placeholder="Search..." aria-label="Search specialists" />
+            <input class="input" type="search" placeholder="Search..." aria-label="Search vets and experts" />
             <button class="button primary" type="button">Filter</button>
         </form>
 
@@ -38,6 +40,9 @@ const specialists = [
                     <div class="avatar" aria-hidden="true">{s.initials}</div>
                     <div class="details">
                         <h2>{s.name}</h2>
+                        <span class:list={['role-badge', { 'not-vet': !s.isVet }]}>
+                            {s.isVet ? 'RCVS-registered vet' : 'Not a veterinary surgeon'}
+                        </span>
                         <p>{s.occupation}</p>
                         <p class="muted">📍 {s.location}</p>
                         <p class="rating" role="img" aria-label={`Rating: ${s.rating} out of 5`}>
@@ -123,6 +128,20 @@ const specialists = [
     }
     .details p {
         margin: 0 0 4px;
+    }
+    .role-badge {
+        display: inline-block;
+        margin-bottom: 6px;
+        padding: 2px 10px;
+        border-radius: 999px;
+        background-color: var(--azure);
+        color: var(--white);
+        font-size: 12px;
+        font-weight: 700;
+    }
+    .role-badge.not-vet {
+        background-color: var(--peach);
+        color: var(--dark);
     }
     .rating {
         display: flex;

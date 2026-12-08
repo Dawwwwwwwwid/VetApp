@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import NavBar from '../components/NavBar.astro';
+import EmergencyNotice from '../components/EmergencyNotice.astro';
 import { pets, getPet } from '../data/pets';
 
 // Logged-out visitors are sent to Login by the middleware.
@@ -19,6 +20,7 @@ const facts = [pet.breed, pet.sex, pet.age, pet.weight].filter(Boolean);
     <main class="pet-page">
         <a class="back-link" href={profileUrl}>&lt; Back to my account</a>
         <p class="sample-note">Sample data: these are not real pet records.</p>
+        <EmergencyNotice />
 
         <nav class="tabs" aria-label="Your pets">
             {pets.map((p) => (
@@ -106,7 +108,7 @@ const facts = [pet.breed, pet.sex, pet.age, pet.weight].filter(Boolean);
                 <section class="card">
                     <div class="cardheading">
                         <h2>Medication</h2>
-                        <button class="textbutton" type="button">Order medication</button>
+                        <button class="textbutton" type="button">Request refill from vet</button>
                     </div>
                     {pet.medication.length === 0 ? <p>No medication recorded.</p> : pet.medication.map((med) => (
                         <div class="row boxed">
@@ -162,7 +164,7 @@ const facts = [pet.breed, pet.sex, pet.age, pet.weight].filter(Boolean);
 
                 <section class="card advice">
                     <h2>Written advice from a vet</h2>
-                    <p>Upload photos or videos of a concern and get a written recommendation. Included with Plus.</p>
+                    <p>Upload photos or videos of a concern and get a written recommendation. Plus includes one free written reply each quarter.</p>
                     <a class="button upgrade" href={`${base}/Subscriptions`}>Upgrade to Plus</a>
                 </section>
 

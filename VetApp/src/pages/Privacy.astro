@@ -1,0 +1,82 @@
+---
+import Layout from '../layouts/Layout.astro';
+import NavBar from '../components/NavBar.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+// Prototype privacy notice based on the UK GDPR section of the business plan.
+// Have it reviewed before launch: it is not legal advice.
+const sections = [
+    {
+        title: 'Who we are',
+        body: 'PetNest is the data controller for your account and billing details. Vets who treat your animals may be separate controllers for the clinical records they keep.',
+    },
+    {
+        title: 'What we collect',
+        body: 'Your name, email, area and password (stored hashed, never in plain text); your pets\' profiles, photos, vaccination and medication records; appointment requests, consultation messages and videos; and chatbot conversations.',
+    },
+    {
+        title: 'Why we use it',
+        body: 'To run your account, book and manage consultations with vets, send the reminders you choose, take payment for subscriptions and consultations, and keep the service secure.',
+    },
+    {
+        title: 'Who receives it',
+        body: 'The vets and animal experts you book with see the details needed for that booking. Card payments are processed by Stripe; we never see or store your full card number. Every supplier that handles data for us signs a data processing agreement.',
+    },
+    {
+        title: 'How long we keep it',
+        body: 'We keep your account data while your account is open. Written advice from vets is kept as a clinical record. When you close your account we delete or anonymise the rest.',
+    },
+    {
+        title: 'Your rights',
+        body: 'You can ask for a copy of your data, ask us to correct or delete it, or object to how we use it. Contact us using the details on our Talk to us page. You can also complain to the Information Commissioner\'s Office (ico.org.uk).',
+    },
+    {
+        title: 'If something goes wrong',
+        body: 'We report serious data breaches to the ICO within 72 hours and tell affected users when there is a high risk to them.',
+    },
+];
+---
+
+<Layout>
+    <NavBar />
+    <main class="page">
+        <h1 class="page-title">Privacy notice</h1>
+        <p class="page-intro">What data PetNest collects, why, who receives it and how long we keep it.</p>
+
+        <div class="sections">
+            {sections.map((s) => (
+                <section class="card">
+                    <h2>{s.title}</h2>
+                    <p>{s.body}</p>
+                </section>
+            ))}
+        </div>
+
+        <p class="muted contact">Questions? <a href={`${base}/TalkToUs`}>Talk to us</a>.</p>
+    </main>
+</Layout>
+
+<style>
+    .sections {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        max-width: 760px;
+    }
+    h2 {
+        margin: 0 0 8px;
+        font-size: 20px;
+    }
+    .sections p {
+        margin: 0;
+        line-height: 1.6;
+    }
+    .contact {
+        margin-top: 20px;
+    }
+    .contact a {
+        color: var(--baltic);
+        font-weight: 700;
+    }
+</style>

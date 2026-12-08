@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import NavBar from '../components/NavBar.astro';
+import EmergencyNotice from '../components/EmergencyNotice.astro';
 
 import { getVet, consultationInfo, consultationOrder, vetDisplayName, formatPrice } from '../data/vets';
 
@@ -31,6 +32,7 @@ const vetProfileUrl = vet ? `${base}/VetProfile?id=${encodeURIComponent(vet.id)}
         <button class="textbutton back-button" type="button">&lt; Back</button>
         <h1 class="page-title">Digital appointment card</h1>
         <p class="page-intro">Choose a pet, a vet and some times that suit you.</p>
+        <EmergencyNotice />
 
         <section class="card appointment">
             <div class="cardheading">

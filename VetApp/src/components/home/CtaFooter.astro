@@ -1,4 +1,5 @@
 ---
+import Logo from '../Logo.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const year = new Date().getFullYear();
 ---
@@ -10,10 +11,11 @@ const year = new Date().getFullYear();
 </section>
 
 <footer class="footer">
+  <a class="footer-brand" href={`${base}/`}><Logo size={48} /><span>PetNest</span></a>
   <nav aria-label="Footer">
-    <a href="#">Contact</a>
+    <a href={`${base}/TalkToUs`}>Contact</a>
     <a href="#">Help</a>
-    <a href="#">Privacy</a>
+    <a href={`${base}/Privacy`}>Privacy</a>
     <a href="#">Terms</a>
   </nav>
   <p>© {year} PetNest</p>
@@ -24,6 +26,8 @@ const year = new Date().getFullYear();
   .cta h2 { font-size: 2rem; margin: 0 0 0.5rem; }
   .cta p { margin: 0 0 1.5rem; color: var(--peach); font-weight: 600; }
   .footer { background: var(--dark); color: var(--white); padding: 2rem; text-align: center; font-family: 'Quicksand', sans-serif; }
+  .footer .footer-brand { display: inline-flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; font-size: 1.25rem; font-weight: 700; }
+  .footer .footer-brand:hover { text-decoration: none; }
   .footer nav { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
   .footer a { color: var(--white); text-decoration: none; }
   .footer a:hover { text-decoration: underline; }

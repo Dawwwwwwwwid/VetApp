@@ -1,0 +1,31 @@
+---
+// Fixed emergency message required on every booking and chat screen (see the business plan, Laws and Ethics).
+const mapUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/map?show=emergency`;
+---
+
+<p class="emergency-notice" role="note">
+    <strong>Emergency?</strong> If your animal has trouble breathing, may have been poisoned, or is bleeding,
+    don't wait for a booking. Contact your nearest emergency vet now.
+    <a href={mapUrl}>Find emergency vets</a>
+</p>
+
+<style>
+    .emergency-notice {
+        margin: 0 0 20px;
+        padding: 12px 16px;
+        border-left: 4px solid var(--orange);
+        border-radius: var(--radius-item);
+        background-color: var(--white);
+        color: var(--dark);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+    .emergency-notice strong {
+        color: var(--orange);
+    }
+    .emergency-notice a {
+        margin-left: 4px;
+        color: var(--baltic);
+        font-weight: 700;
+    }
+</style>

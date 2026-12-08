@@ -21,7 +21,10 @@ const homePageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
                 <h2>Free</h2>
                 <p class="price">£0<span>/month</span></p>
                 <ul>
-                    <li>Book and manage consultations</li>
+                    <li>Vet &amp; shop map</li>
+                    <li>Book appointments with transparent pricing</li>
+                    <li>Profile and reminders for one pet</li>
+                    <li>Basic chatbot for site help and general information</li>
                 </ul>
                 <a class="button secondary freebutton" href={homePageUrl}>Choose Free</a>
             </section>
@@ -30,11 +33,11 @@ const homePageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
                 <p class="eyebrow">Most popular</p>
                 <div class="planicon"><Image src={star2} alt="" /></div>
                 <h2>Basic</h2>
-                <p class="price">£5.99<span>/month</span></p>
+                <p class="price">£7.99<span>/month</span></p>
                 <ul>
-                    <li>Pet profiles</li>
-                    <li>Chatbot</li>
-                    <li>Local vet &amp; shop map</li>
+                    <li>Unlimited pet profiles with medication, weight and vaccine info</li>
+                    <li>Medication and vaccine reminders</li>
+                    <li>Species care guides</li>
                 </ul>
                 <a class="button accent basicbutton" href={homePageUrl}>Choose Basic</a>
             </section>
@@ -42,10 +45,12 @@ const homePageUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
             <section class="card plan">
                 <div class="planicon"><Image src={sparkles} alt="" /></div>
                 <h2>Plus</h2>
-                <p class="price">£10.99<span>/month</span></p>
+                <p class="price">£12.99<span>/month</span></p>
                 <ul>
-                    <li>Priority access (non-emergency) consultations</li>
-                    <li>Written advice from vets via pet health forms</li>
+                    <li>Priority booking for non-emergency consultations</li>
+                    <li>One free short vet consultation per year</li>
+                    <li>A free written vet reply each quarter</li>
+                    <li>10% off all appointment types</li>
                 </ul>
                 <a class="button primary plusbutton" href={homePageUrl}>Choose Plus</a>
             </section>

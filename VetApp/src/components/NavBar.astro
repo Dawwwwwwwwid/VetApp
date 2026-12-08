@@ -1,4 +1,5 @@
 ---
+import Logo from './Logo.astro';
 const { hideFindAVet = false } = Astro.props;
 const homepageurl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
 const talktousurl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/TalkToUs`;
@@ -10,7 +11,7 @@ const user = Astro.locals.user;
 ---
 
 <div class="navigationBar">
-  <h3><a class="homeLink" href={import.meta.env.BASE_URL}>PetNest</a></h3>
+  <h3><a class="homeLink" href={import.meta.env.BASE_URL}><Logo size={34} />PetNest</a></h3>
   <ul>
     <li><a href={talktousurl}>Talk To Us</a></li>
     {!hideFindAVet && <li><a href={findaveturl}>Find a Vet</a></li>}
@@ -103,9 +104,11 @@ h3 {
 }
 
 .homeLink {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   color: #FFFFFF;
-  padding: 14px 16px;
+  padding: 8px 16px;
   text-decoration: none;
 }
 

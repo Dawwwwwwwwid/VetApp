@@ -8,13 +8,18 @@ import NavBar from '../components/NavBar.astro';
 	<main class="map-page">
 		<aside class="sidebar">
 			<header class="sidebar-head">
-				<a class="back-link" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/FindSpecialists`}>&lt; Back to specialists</a>
+				<a class="back-link" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/FindSpecialists`}>&lt; Back to vets and experts</a>
 				<h1>Practices near you</h1>
 				<p>Search a town, address or postcode to see practices near you.</p>
 				<form id="search-form" role="search">
 					<input id="search-input" type="search" placeholder="City, address or postcode" aria-label="Location" />
 					<button type="submit" class="primary">Search</button>
 				</form>
+				<div class="filter" role="radiogroup" aria-label="What to show">
+					<label><input type="radio" name="show" value="vets" checked /> Vets</label>
+					<label><input type="radio" name="show" value="emergency" /> Emergency vets</label>
+					<label><input type="radio" name="show" value="shops" /> Pet shops</label>
+				</div>
 				<div class="actions">
 					<button id="locate-btn" type="button" class="secondary">Use my location</button>
 					<button id="area-btn" type="button" class="secondary">Search this area</button>
@@ -75,11 +80,30 @@ import NavBar from '../components/NavBar.astro';
 		throw new Error(errors.join('; '));
 	}
 
+	type Mode = 'vets' | 'emergency' | 'shops';
+	const labels: Record<Mode, string> = { vets: 'vets', emergency: 'emergency vets', shops: 'pet shops' };
+	const currentMode = () =>
+		(document.querySelector<HTMLInputElement>('input[name="show"]:checked')?.value ?? 'vets') as Mode;
+
+	// Links like /map?show=emergency open the map on that view.
+	const requested = new URLSearchParams(location.search).get('show');
+	if (requested && requested in labels) {
+		const radio = document.querySelector<HTMLInputElement>(`input[name="show"][value="${requested}"]`);
+		if (radio) radio.checked = true;
+	}
+
 	async function findVets() {
 		const b = map.getBounds();
 		const bbox = `${b.getSouth()},${b.getWest()},${b.getNorth()},${b.getEast()}`;
-		const query = `[out:json][timeout:25];nwr["amenity"="veterinary"](${bbox});out center 100;`;
-		statusEl.textContent = 'Searching for vets…';
+		const mode = currentMode();
+		const filters = {
+			vets: `nwr["amenity"="veterinary"](${bbox});`,
+			// OpenStreetMap marks out-of-hours practices with emergency=yes or 24/7 opening hours.
+			emergency: `nwr["amenity"="veterinary"]["emergency"="yes"](${bbox});nwr["amenity"="veterinary"]["opening_hours"="24/7"](${bbox});`,
+			shops: `nwr["shop"="pet"](${bbox});`,
+		};
+		const query = `[out:json][timeout:25];(${filters[mode]});out center 100;`;
+		statusEl.textContent = `Searching for ${labels[mode]}…`;
 		resultsEl.innerHTML = '';
 		markers.clearLayers();
 		try {
@@ -96,7 +120,11 @@ import NavBar from '../components/NavBar.astro';
 					website: t.website ?? t['contact:website'],
 				};
 			});
-			statusEl.textContent = vets.length ? `Found ${vets.length} vet(s) in this area.` : 'No vets found here. Try zooming out.';
+			statusEl.textContent = vets.length
+				? `Found ${vets.length} ${labels[mode]} in this area.`
+				: mode === 'emergency'
+					? 'No emergency vets are listed here. Try zooming out, or phone your usual vet: most give an out-of-hours number.'
+					: `No ${labels[mode]} found here. Try zooming out.`;
 			for (const v of vets) {
 				const popup = `<strong>${escape(v.name)}</strong>` +
 					(v.address ? `<br>${escape(v.address)}` : '') +
@@ -170,6 +198,7 @@ import NavBar from '../components/NavBar.astro';
 	});
 
 	document.getElementById('area-btn')!.addEventListener('click', findVets);
+	document.querySelectorAll('input[name="show"]').forEach((r) => r.addEventListener('change', findVets));
 </script>
 
 <style>
@@ -245,6 +274,23 @@ import NavBar from '../components/NavBar.astro';
 	}
 	.sidebar .primary:hover {
 		background: #E85A27;
+	}
+	.filter {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 1rem;
+		margin-top: 0.75rem;
+		font-size: 0.9rem;
+		font-weight: 600;
+	}
+	.filter label {
+		display: flex;
+		align-items: center;
+		gap: 0.3rem;
+		cursor: pointer;
+	}
+	.filter input {
+		accent-color: var(--orange);
 	}
 	.actions {
 		display: flex;

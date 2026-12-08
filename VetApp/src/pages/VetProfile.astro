@@ -10,11 +10,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const isVet = vet.role === 'vet';
 const displayName = vetDisplayName(vet);
 const roleLabels: Record<string, string> = {
-  vet: 'Veterinary surgeon',
-  nurse: 'Veterinary nurse',
-  expert: 'Animal expert — not a vet',
+  vet: 'RCVS-registered veterinary surgeon',
+  nurse: 'RCVS-registered veterinary nurse',
+  expert: 'Animal expert · Not a veterinary surgeon',
 };
-const roleLabel = roleLabels[vet.role] ?? 'Animal expert — not a vet';
+const roleLabel = roleLabels[vet.role] ?? 'Animal expert · Not a veterinary surgeon';
 const initials = `${vet.firstName[0]}${vet.lastName[0]}`;
 const animals = (vet.animalsTreated ?? '').split(',').map((a) => a.trim()).filter(Boolean);
 
